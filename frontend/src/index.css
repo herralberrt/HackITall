@@ -274,3 +274,11 @@ body {
 /* Chart grid lines */
 .dark .recharts-cartesian-grid line { stroke: var(--border) !important; }
 .dark .recharts-text { fill: var(--muted-foreground) !important; }
+
+/* ─── Login Background ─── */
+.login-bg {
+  background: linear-gradient(135deg, #FFF7F0 0%, #F0F4F8 60%, #EEF2FF 100%);
+}
+.dark .login-bg {
+  background: linear-gradient(135deg, #2a1e15 0%, var(--card) 60%, #1e1e3a 100%);
+}

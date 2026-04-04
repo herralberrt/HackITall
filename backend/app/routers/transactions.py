@@ -23,6 +23,7 @@ class TransactionCreate(BaseModel):
     mood: Optional[MoodType] = None
     is_planned: bool = True
     force_now: bool = False  # bypass 24h enforcer
+    is_recurring: bool = False
 
 
 class TransactionOut(BaseModel):
@@ -35,6 +36,7 @@ class TransactionOut(BaseModel):
     is_planned: bool
     is_pending: bool
     bundled_savings: float
+    is_recurring: bool
 
     class Config:
         from_attributes = True
@@ -72,6 +74,7 @@ def create_transaction(
         is_pending=is_pending,
         pending_until=pending_until,
         bundled_savings=bundled_savings,
+        is_recurring=data.is_recurring,
     )
     db.add(transaction)
     db.commit()
