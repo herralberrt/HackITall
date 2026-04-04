@@ -3,12 +3,14 @@ import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
 import {
   Flame, TrendingDown, TrendingUp, Wallet, AlertTriangle,
-  Clock, Check, X as XIcon, Zap, ShieldCheck, Brain, Newspaper, TrendingDown as TrendDown
+  Clock, Check, X as XIcon, Zap, ShieldCheck, Brain, Newspaper, TrendingDown as TrendDown,
+  LineChart as LineChartIcon, UserCircle2
 } from 'lucide-react'
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
-  ScatterChart, Scatter, ZAxis, Legend
+  ScatterChart, Scatter, ZAxis, Legend,
+  BarChart, Bar, ComposedChart, Line, ReferenceLine
 } from 'recharts'
 
 const CAT_COLORS = {
@@ -80,6 +82,8 @@ export default function Home() {
   const [transactions, setTransactions] = useState([])
   const [allTx, setAllTx] = useState([])
   const [worldInsights, setWorldInsights] = useState(null)
+  const [personality, setPersonality] = useState(null)
+  const [forecast, setForecast] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -112,6 +116,17 @@ export default function Home() {
       console.error('Failed to load dashboard:', err)
     } finally {
       setLoading(false)
+    }
+    // ML insights — non-blocking
+    try {
+      const [mlP, mlF] = await Promise.all([
+        api.get('/ml/personality'),
+        api.get('/ml/forecast?months_ahead=4'),
+      ])
+      setPersonality(mlP.data)
+      setForecast(mlF.data)
+    } catch (err) {
+      console.error('ML insights failed:', err)
     }
   }
 
@@ -413,9 +428,9 @@ export default function Home() {
           </div>
           <p className="text-sm text-dim mb-5">{worldInsights.summary}</p>
           {worldInsights.personalized_tips?.length > 0 && (
-            <div className="space-y-4">
+            <div className="space-y-6">
               {worldInsights.personalized_tips.map((tip, i) => (
-                <div key={i} className={`rounded-2xl px-4 py-3 border flex items-start gap-3 ${
+                <div key={i} className={`rounded-2xl px-5 py-4 border flex items-start gap-4 ${
                   tip.impact === 'negative' ? 'bg-red-50 border-red-100' :
                   tip.impact === 'positive' ? 'bg-emerald-50 border-emerald-100' :
                   'bg-indigo-50 border-indigo-100'
@@ -438,6 +453,82 @@ export default function Home() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* ML Insights Row */}
+      {(personality || forecast) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" style={{ marginTop: '3rem' }}>
+
+          {/* Personality Card */}
+          {personality && (
+            <div className="glass-card animate-fade-up" style={{ animationDelay: '720ms' }}>
+              <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--foreground)' }}>
+                <UserCircle2 size={16} style={{ color: personality.color || 'var(--primary)' }} />
+                Profilul tău de cheltuitor
+              </h3>
+              <div className="flex items-center gap-3 mb-4">
+                <div>
+                  <p className="font-bold text-base" style={{ color: personality.color || 'var(--foreground)' }}>{personality.name}</p>
+                  <p className="text-xs mt-0.5" style={{ color: 'var(--muted-foreground)' }}>detectat prin K-Means ML</p>
+                </div>
+              </div>
+              <p className="text-sm leading-relaxed mb-3" style={{ color: 'var(--foreground)' }}>{personality.description}</p>
+              <div className="rounded-xl px-4 py-3" style={{ background: 'var(--accent)' }}>
+                <p className="text-xs font-semibold mb-1" style={{ color: personality.color || 'var(--primary)' }}>Sfat personalizat</p>
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--foreground)' }}>{personality.tip}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Forecast Card */}
+          {forecast && forecast.historical.length > 0 && (() => {
+            const lastHist = forecast.historical[forecast.historical.length - 1]
+            const [lastM, lastY] = lastHist.label.split('/')
+            const chartData = [
+              ...forecast.historical.map(h => ({ label: h.label, actual: Math.round(h.amount) })),
+              ...forecast.forecast.map(f => {
+                const d = new Date(parseInt(lastY), parseInt(lastM) - 1 + f.month)
+                const label = `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+                return { label, projected: Math.round(f.projected_spending) }
+              }),
+            ]
+            // bridge continuity
+            if (chartData.length > forecast.historical.length)
+              chartData[forecast.historical.length - 1].projected = chartData[forecast.historical.length].projected
+            return (
+              <div className="glass-card animate-fade-up" style={{ animationDelay: '760ms' }}>
+                <h3 className="text-sm font-semibold mb-1 flex items-center gap-2" style={{ color: 'var(--foreground)' }}>
+                  <LineChartIcon size={16} className="text-blue-500" />
+                  Prognoză cheltuieli
+                </h3>
+                <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>Istoric + predicție Linear Regression</p>
+                <ResponsiveContainer width="100%" height={160}>
+                  <ComposedChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F930" />
+                    <XAxis dataKey="label" tick={{ fill: '#94A3B8', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fill: '#94A3B8', fontSize: 10 }} axisLine={false} tickLine={false} width={45} />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val, name) => [`${val} RON`, name === 'actual' ? 'Istoric' : 'Prognoză']} />
+                    <Area type="monotone" dataKey="actual" stroke="var(--primary)" strokeWidth={2}
+                      fill="var(--primary)" fillOpacity={0.15} dot={{ fill: 'var(--primary)', r: 3, strokeWidth: 0 }} />
+                    <Line type="monotone" dataKey="projected" stroke="#3B82F6" strokeWidth={2}
+                      strokeDasharray="5 4" dot={{ fill: '#3B82F6', r: 3, strokeWidth: 0 }} />
+                    <ReferenceLine x={lastHist.label} stroke="#94A3B8" strokeDasharray="3 3" />
+                  </ComposedChart>
+                </ResponsiveContainer>
+                <div className="flex items-center gap-4 mt-2">
+                  <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                    <div className="w-3 h-0.5 rounded" style={{ background: 'var(--primary)' }} />
+                    Istoric
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                    <div className="w-4 border-t-2 border-dashed border-blue-400" />
+                    Prognoză
+                  </div>
+                </div>
+              </div>
+            )
+          })()}
         </div>
       )}
 

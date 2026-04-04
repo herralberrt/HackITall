@@ -92,8 +92,8 @@ export default function Coach() {
           </p>
 
           {/* Input — centered like Claude */}
-          <div className="w-full max-w-2xl mb-6">
-            <div className="rounded-2xl px-5 py-4 transition-all"
+          <div className="w-full max-w-2xl" style={{ marginBottom: '2.5rem' }}>
+            <div className="rounded-2xl px-5 py-3 flex items-end gap-3 transition-all"
               style={{
                 background: 'var(--card)',
                 border: '1px solid var(--border)',
@@ -105,21 +105,18 @@ export default function Coach() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKey}
-                placeholder="Întreabă orice despre finanțele tale..."
+                placeholder="  Întreabă orice despre finanțele tale..."
                 rows={1}
-                className="w-full bg-transparent text-sm resize-none focus:outline-none leading-relaxed"
+                className="flex-1 bg-transparent text-sm resize-none focus:outline-none leading-relaxed py-1 overflow-hidden min-w-0"
                 style={{ color: 'var(--foreground)', maxHeight: '160px' }}
               />
-              <div className="flex items-center justify-end mt-3 pt-2" style={{ borderTop: '1px solid var(--border)' }}>
-                <button
-                  onClick={() => send()}
-                  disabled={!input.trim() || loading}
-                  className="p-2 rounded-lg transition-all disabled:opacity-20 disabled:cursor-not-allowed"
-                  style={{ background: 'var(--primary)', color: 'var(--primary-foreground)' }}
-                >
-                  <Send size={16} />
-                </button>
-              </div>
+              <button
+                onClick={() => send()}
+                disabled={!input.trim() || loading}
+                className="p-2 rounded-lg transition-all disabled:opacity-20 disabled:cursor-not-allowed shrink-0 mb-0.5"
+                style={{ background: 'var(--primary)', color: 'var(--primary-foreground)' }}
+              >
+              </button>
             </div>
           </div>
 
@@ -142,8 +139,8 @@ export default function Coach() {
                   e.currentTarget.style.background = 'var(--card)'
                 }}
               >
-                <span>{s.icon}</span>
-                <span>{s.text}</span>
+                <span className="shrink-0">{s.icon}</span>
+                <span className="whitespace-nowrap">{s.text}</span>
               </button>
             ))}
           </div>
@@ -224,7 +221,6 @@ export default function Coach() {
                   className="p-2 rounded-lg transition-all disabled:opacity-20 disabled:cursor-not-allowed shrink-0 mb-0.5"
                   style={{ background: 'var(--primary)', color: 'var(--primary-foreground)' }}
                 >
-                  <Send size={16} />
                 </button>
               </div>
             </div>
