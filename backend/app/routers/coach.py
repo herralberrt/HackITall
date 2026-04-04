@@ -393,6 +393,7 @@ def chat_with_coach(
     transactions = db.query(Transaction).filter(
         Transaction.user_id == current_user.id,
         Transaction.is_pending == False,
+        Transaction.date <= now,
     ).all()
 
     monthly = [t for t in transactions if t.date.month == now.month and t.date.year == now.year]

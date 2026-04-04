@@ -424,19 +424,60 @@ def create_wellbeing_scores(db, user_id, transactions, monthly_budget=4500.0, mo
     db.commit()
 
 
-def create_budget_categories(db, user_id):
-    """Set budget limits for current month."""
+BUDGET_LIMITS_DEFAULT = [
+    (CategoryType.rent,          1800),
+    (CategoryType.food,           800),
+    (CategoryType.transport,      200),
+    (CategoryType.entertainment,  300),
+    (CategoryType.health,         200),
+    (CategoryType.shopping,       400),
+    (CategoryType.utilities,      150),
+    (CategoryType.savings,        800),
+    (CategoryType.other,           50),
+]
+
+BUDGET_LIMITS_GOOD = [
+    (CategoryType.rent,          1500),
+    (CategoryType.food,           600),
+    (CategoryType.transport,      100),
+    (CategoryType.entertainment,  100),
+    (CategoryType.health,         150),
+    (CategoryType.shopping,       150),
+    (CategoryType.utilities,      100),
+    (CategoryType.savings,        700),
+    (CategoryType.other,           50),
+]
+
+BUDGET_LIMITS_BAD = [
+    (CategoryType.rent,          2200),
+    (CategoryType.food,           500),
+    (CategoryType.transport,      200),
+    (CategoryType.entertainment,  300),
+    (CategoryType.health,         100),
+    (CategoryType.shopping,       500),
+    (CategoryType.utilities,      100),
+    (CategoryType.savings,        200),
+    (CategoryType.other,           50),
+]
+
+BUDGET_LIMITS_NEUTRAL = [
+    (CategoryType.rent,          1600),
+    (CategoryType.food,           700),
+    (CategoryType.transport,      150),
+    (CategoryType.entertainment,  200),
+    (CategoryType.health,         120),
+    (CategoryType.shopping,       300),
+    (CategoryType.utilities,      100),
+    (CategoryType.savings,        400),
+    (CategoryType.other,           50),
+]
+
+
+def create_budget_categories(db, user_id, limits=None):
+    """Set budget limits for the last 6 months."""
+    if limits is None:
+        limits = BUDGET_LIMITS_DEFAULT
     now = datetime.now()
-    limits = [
-        (CategoryType.rent, 1800),
-        (CategoryType.food, 800),
-        (CategoryType.transport, 200),
-        (CategoryType.entertainment, 300),
-        (CategoryType.health, 200),
-        (CategoryType.shopping, 400),
-        (CategoryType.utilities, 150),
-        (CategoryType.savings, 800),
-    ]
     for cat, limit in limits:
         for m_offset in range(6):
             month = ((now.month - 1 - m_offset) % 12) + 1
@@ -567,6 +608,7 @@ def seed():
         create_mood_logs(db, u.id, MONTHS_GOOD, MOOD_PROFILES_GOOD)
         create_wellbeing_scores(db, u.id, txs, monthly_budget=3500.0,
                                 months_cfg=MONTHS_GOOD, mood_profiles_cfg=MOOD_PROFILES_GOOD)
+        create_budget_categories(db, u.id, BUDGET_LIMITS_GOOD)
         streak = HabitStreak(user_id=u.id, current_streak=42, longest_streak=55,
                              last_check_date=datetime.now(timezone.utc) - timedelta(hours=2),
                              total_days_on_budget=160)
@@ -574,7 +616,12 @@ def seed():
         db.commit()
         print(f"   ✅ demo_good@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
-        print("⚠️  demo_good@paylo.ro already exists. Skipping.")
+        u = db.query(User).filter(User.email == "demo_good@paylo.ro").first()
+        if u and db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0:
+            create_budget_categories(db, u.id, BUDGET_LIMITS_GOOD)
+            print("   ✅ demo_good: budget categories added")
+        else:
+            print("⚠️  demo_good@paylo.ro already exists. Skipping.")
 
     # ── demo_bad — cheltuitor impulsiv ────────────────────────────────────
     if not db.query(User).filter(User.email == "demo_bad@paylo.ro").first():
@@ -599,6 +646,7 @@ def seed():
         create_mood_logs(db, u.id, MONTHS_BAD, MOOD_PROFILES_BAD)
         create_wellbeing_scores(db, u.id, txs, monthly_budget=4000.0,
                                 months_cfg=MONTHS_BAD, mood_profiles_cfg=MOOD_PROFILES_BAD)
+        create_budget_categories(db, u.id, BUDGET_LIMITS_BAD)
         streak = HabitStreak(user_id=u.id, current_streak=1, longest_streak=4,
                              last_check_date=datetime.now(timezone.utc) - timedelta(hours=36),
                              total_days_on_budget=12)
@@ -607,7 +655,12 @@ def seed():
         create_purchase_moods(db, u.id, txs)
         print(f"   ✅ demo_bad@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
-        print("⚠️  demo_bad@paylo.ro already exists. Skipping.")
+        u = db.query(User).filter(User.email == "demo_bad@paylo.ro").first()
+        if u and db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0:
+            create_budget_categories(db, u.id, BUDGET_LIMITS_BAD)
+            print("   ✅ demo_bad: budget categories added")
+        else:
+            print("⚠️  demo_bad@paylo.ro already exists. Skipping.")
 
     # ── demo_neutral — cheltuitor mediu ───────────────────────────────────
     if not db.query(User).filter(User.email == "demo_neutral@paylo.ro").first():
@@ -632,6 +685,7 @@ def seed():
         create_mood_logs(db, u.id, MONTHS_NEUTRAL, MOOD_PROFILES_NEUTRAL)
         create_wellbeing_scores(db, u.id, txs, monthly_budget=4000.0,
                                 months_cfg=MONTHS_NEUTRAL, mood_profiles_cfg=MOOD_PROFILES_NEUTRAL)
+        create_budget_categories(db, u.id, BUDGET_LIMITS_NEUTRAL)
         streak = HabitStreak(user_id=u.id, current_streak=8, longest_streak=14,
                              last_check_date=datetime.now(timezone.utc) - timedelta(hours=20),
                              total_days_on_budget=65)
@@ -639,7 +693,12 @@ def seed():
         db.commit()
         print(f"   ✅ demo_neutral@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
-        print("⚠️  demo_neutral@paylo.ro already exists. Skipping.")
+        u = db.query(User).filter(User.email == "demo_neutral@paylo.ro").first()
+        if u and db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0:
+            create_budget_categories(db, u.id, BUDGET_LIMITS_NEUTRAL)
+            print("   ✅ demo_neutral: budget categories added")
+        else:
+            print("⚠️  demo_neutral@paylo.ro already exists. Skipping.")
 
     db.close()
     print("\n🎉 Seed complete!")

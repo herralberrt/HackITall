@@ -100,9 +100,14 @@ def get_transactions(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    now = datetime.now()
     return (
         db.query(Transaction)
-        .filter(Transaction.user_id == current_user.id, Transaction.is_pending == False)
+        .filter(
+            Transaction.user_id == current_user.id,
+            Transaction.is_pending == False,
+            Transaction.date <= now,
+        )
         .order_by(Transaction.date.desc())
         .limit(limit)
         .all()
@@ -168,6 +173,7 @@ def get_summary(
         .filter(
             Transaction.user_id == current_user.id,
             Transaction.is_pending == False,
+            Transaction.date <= datetime(now.year, now.month, now.day, 23, 59, 59),
         )
         .all()
     )

@@ -19,6 +19,7 @@ def get_wellbeing_score(
     transactions = db.query(Transaction).filter(
         Transaction.user_id == current_user.id,
         Transaction.is_pending == False,
+        Transaction.date <= now,
     ).all()
 
     monthly = [t for t in transactions if t.date.month == now.month and t.date.year == now.year]
@@ -86,6 +87,7 @@ def get_spending_triggers(
     transactions = db.query(Transaction).filter(
         Transaction.user_id == current_user.id,
         Transaction.is_pending == False,
+        Transaction.date <= datetime.now(),
     ).order_by(Transaction.date.desc()).limit(60).all()
 
     tx_list = [

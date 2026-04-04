@@ -2,6 +2,7 @@
 ML Insights router — expune spending personality, anomaly detection,
 categorization confidence și forecast ML.
 """
+from datetime import datetime
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -21,7 +22,11 @@ router = APIRouter()
 def _get_tx_list(user: User, db: Session, limit: int = 90) -> list[dict]:
     txs = (
         db.query(Transaction)
-        .filter(Transaction.user_id == user.id, Transaction.is_pending == False)
+        .filter(
+            Transaction.user_id == user.id,
+            Transaction.is_pending == False,
+            Transaction.date <= datetime.now(),
+        )
         .order_by(Transaction.date.desc())
         .limit(limit)
         .all()

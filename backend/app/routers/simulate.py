@@ -29,6 +29,7 @@ def run_simulation(
     transactions = db.query(Transaction).filter(
         Transaction.user_id == current_user.id,
         Transaction.is_pending == False,
+        Transaction.date <= now,
     ).all()
 
     last_3_months = [

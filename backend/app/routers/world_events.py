@@ -310,6 +310,7 @@ async def get_personalized_insights(
     user_txs = db.query(Transaction).filter(
         Transaction.user_id == current_user.id,
         Transaction.is_pending == False,
+        Transaction.date <= datetime.now(),
     ).all()
     spending_categories = list({t.category.value for t in user_txs if t.category})
 

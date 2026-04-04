@@ -54,6 +54,7 @@ def update_streak(user: User, db: Session) -> tuple[HabitStreak, str | None]:
     monthly_txs = db.query(Transaction).filter(
         Transaction.user_id == user.id,
         Transaction.is_pending == False,
+        Transaction.date <= datetime(today.year, today.month, today.day, 23, 59, 59),
     ).all()
 
     today_spent = sum(t.amount for t in monthly_txs if t.date.date() == today)
