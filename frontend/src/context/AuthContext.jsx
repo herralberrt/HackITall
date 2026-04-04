@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState } from 'react'
 import api from '../services/api'
 
 const AuthContext = createContext(null)
@@ -7,30 +7,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem('user')) } catch { return null }
   })
-  const [loading, setLoading] = useState(!localStorage.getItem('token'))
+  const [loading] = useState(false)
   const [refreshCounter, setRefreshCounter] = useState(0)
 
   const triggerRefresh = () => setRefreshCounter(n => n + 1)
-
-  // Auto-login as demo user if no token exists
-  useEffect(() => {
-    if (!localStorage.getItem('token')) {
-      autoDemo()
-    }
-  }, [])
-
-  const autoDemo = async () => {
-    try {
-      const { data } = await api.post('/auth/demo')
-      localStorage.setItem('token', data.access_token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-      setUser(data.user)
-    } catch (err) {
-      console.log('Demo auto-login not available:', err.message)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const login = async (email, password) => {
     const form = new URLSearchParams()

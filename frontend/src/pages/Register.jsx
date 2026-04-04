@@ -38,6 +38,14 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    if (!form.full_name.trim() || !form.email.trim() || !form.password.trim()) {
+      setError('Numele, emailul și parola sunt obligatorii.')
+      return
+    }
+    if (form.password.length < 6) {
+      setError('Parola trebuie să aibă minim 6 caractere.')
+      return
+    }
     setLoading(true)
     try {
       await register({
@@ -50,7 +58,12 @@ export default function Register() {
       })
       navigate('/fomo')
     } catch (err) {
-      setError(err.response?.data?.detail || 'Eroare la înregistrare')
+      const detail = err.response?.data?.detail
+      if (Array.isArray(detail)) {
+        setError(detail.map(d => d.msg).join(', '))
+      } else {
+        setError(detail || 'Eroare la înregistrare')
+      }
       setLoading(false)
     }
   }
@@ -119,7 +132,13 @@ export default function Register() {
                 </div>
               </div>
 
-              <button type="button" onClick={() => setStep(2)}
+              <button type="button" onClick={() => {
+                  if (!form.full_name.trim()) { setError('Introduceți numele complet.'); return }
+                  if (!form.email.trim()) { setError('Introduceți adresa de email.'); return }
+                  if (!form.password.trim() || form.password.length < 6) { setError('Parola trebuie să aibă minim 6 caractere.'); return }
+                  setError('')
+                  setStep(2)
+                }}
                 className="w-full py-3 bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg">
                 Continuă →
               </button>
