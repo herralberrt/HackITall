@@ -6,7 +6,7 @@ from pydantic import BaseModel, EmailStr
 from typing import Optional
 
 from app.database import get_db
-from app.models.models import User, HabitStreak
+from app.models.models import User, HabitStreak, BudgetChangeLog
 from app.services.auth_service import (
     verify_password, get_password_hash, create_access_token, get_current_user
 )
@@ -102,6 +102,15 @@ def update_budget(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    def _log(field, old, new):
+        if old != new:
+            db.add(BudgetChangeLog(
+                user_id=current_user.id, field=field,
+                old_value=old, new_value=new,
+                direction="increase" if new > old else "decrease",
+            ))
+    _log("monthly_budget", current_user.monthly_budget, monthly_budget)
+    _log("savings_goal", current_user.savings_goal, savings_goal)
     current_user.monthly_budget = monthly_budget
     current_user.savings_goal = savings_goal
     db.commit()

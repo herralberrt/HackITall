@@ -153,3 +153,19 @@ class PurchaseMood(Base):
 
     owner = relationship("User", back_populates="purchase_moods")
     transaction = relationship("Transaction")
+
+
+class BudgetChangeLog(Base):
+    __tablename__ = "budget_change_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    # "monthly_budget", "savings_goal", or a CategoryType value
+    field = Column(String, nullable=False)
+    old_value = Column(Float, nullable=False)
+    new_value = Column(Float, nullable=False)
+    # "increase" or "decrease"
+    direction = Column(String, nullable=False)
+    changed_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    owner = relationship("User")

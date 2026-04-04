@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
-import { PiggyBank, TrendingUp, AlertCircle } from 'lucide-react'
+import { PiggyBank, AlertCircle, Settings, TrendingUp, TrendingDown, Check, X as XIcon } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 
 const CAT_COLORS = {
@@ -19,26 +19,77 @@ const CAT_ICONS = {
   health: '💊', shopping: '🛍️', utilities: '💡', savings: '💰', other: '📦',
 }
 
+const ALL_CATS = Object.keys(CAT_LABELS)
+
 export default function Budget() {
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const [summary, setSummary] = useState(null)
   const [budgets, setBudgets] = useState([])
+  const [history, setHistory] = useState({})
   const [loading, setLoading] = useState(true)
+  const [showSettings, setShowSettings] = useState(false)
 
-  useEffect(() => {
-    loadData()
-  }, [])
+  // settings form state
+  const [formBudget, setFormBudget] = useState('')
+  const [formSavings, setFormSavings] = useState('')
+  const [formLimits, setFormLimits] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  useEffect(() => { loadData() }, [])
 
   const loadData = async () => {
     try {
-      const [sm, bg] = await Promise.all([
+      const [sm, bg, hi] = await Promise.all([
         api.get('/transactions/summary'),
         api.get('/budget/'),
+        api.get('/budget/history'),
       ])
       setSummary(sm.data)
       setBudgets(bg.data)
+      setHistory(hi.data || {})
     } catch (err) { console.error(err) }
     finally { setLoading(false) }
+  }
+
+  const openSettings = () => {
+    const limitsMap = {}
+    budgets.forEach(b => { limitsMap[b.category] = String(b.limit) })
+    setFormBudget(String(user?.monthly_budget || ''))
+    setFormSavings(String(user?.savings_goal || ''))
+    setFormLimits(limitsMap)
+    setShowSettings(true)
+    setSaved(false)
+  }
+
+  const saveSettings = async () => {
+    setSaving(true)
+    try {
+      // Save global budget
+      await api.put(`/auth/me/budget?monthly_budget=${formBudget}&savings_goal=${formSavings}`)
+
+      // Save each category limit
+      await Promise.all(
+        ALL_CATS.map(cat => {
+          const val = parseFloat(formLimits[cat])
+          if (!isNaN(val) && val > 0) {
+            return api.post('/budget/', { category: cat, limit: val })
+          }
+          return Promise.resolve()
+        })
+      )
+
+      // Reload everything
+      await loadData()
+      // update user in context
+      updateUser({ ...user, monthly_budget: parseFloat(formBudget), savings_goal: parseFloat(formSavings) })
+      setSaved(true)
+      setTimeout(() => setShowSettings(false), 800)
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (loading) {
@@ -50,7 +101,7 @@ export default function Budget() {
   const limitsMap = {}
   budgets.forEach(b => { limitsMap[b.category] = b.limit })
 
-  const categories = Object.keys(CAT_LABELS).map(cat => {
+  const categories = ALL_CATS.map(cat => {
     const spent = summary?.by_category?.[cat] || 0
     const limit = limitsMap[cat] || 0
     const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0
@@ -68,59 +119,89 @@ export default function Budget() {
   const totalBudget = summary?.monthly_budget || user?.monthly_budget || 4500
   const totalPct = Math.round((totalSpent / totalBudget) * 100)
 
+  const h = (field) => history[field] || { increases: 0, decreases: 0 }
+
   return (
     <div className="space-y-6">
-      <div className="animate-fade-up">
-        <h1 className="text-2xl font-bold text-slate-800">Buget</h1>
-        <p className="text-dim mt-1">
-          {new Date().toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' })}
-        </p>
+      <div className="animate-fade-up flex items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold" style={{ color: 'var(--foreground)' }}>Buget</h1>
+          <p className="text-dim mt-1">
+            {new Date().toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' })}
+          </p>
+        </div>
+        <button
+          onClick={openSettings}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all mt-1"
+          style={{ background: 'var(--primary)', color: 'var(--primary-foreground)' }}
+        >
+          <Settings size={15} />
+          Setează bugetul
+        </button>
       </div>
 
       {/* Overview Card */}
       <div className="glass-card animate-fade-up" style={{ animationDelay: '100ms' }}>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'var(--accent)' }}>
               <PiggyBank size={24} className="text-primary" />
             </div>
             <div>
-              <p className="text-xl font-bold text-slate-800">{totalSpent.toLocaleString('ro-RO')} / {totalBudget.toLocaleString('ro-RO')} RON</p>
+              <p className="text-xl font-bold" style={{ color: 'var(--foreground)' }}>
+                {totalSpent.toLocaleString('ro-RO')} / {totalBudget.toLocaleString('ro-RO')} RON
+              </p>
               <p className="text-sm text-dim">Total cheltuieli luna aceasta</p>
             </div>
           </div>
           <div className={`text-sm font-semibold px-3 py-1.5 rounded-full ${
-            totalPct <= 70 ? 'bg-success/10 text-success' :
-            totalPct <= 100 ? 'bg-warning/10 text-warning' : 'bg-danger/10 text-danger'
+            totalPct <= 70 ? 'bg-emerald-100 text-emerald-700' :
+            totalPct <= 100 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
           }`}>
             {totalPct}%
           </div>
         </div>
-        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+        <div className="h-3 rounded-full overflow-hidden" style={{ background: 'var(--muted)' }}>
           <div className="h-full rounded-full transition-all duration-1000" style={{
             width: `${Math.min(totalPct, 100)}%`,
             background: totalPct <= 70 ? '#10B981' : totalPct <= 100 ? '#F59E0B' : '#EF4444'
           }} />
         </div>
+
+        {/* Global budget change history */}
+        <div className="flex items-center gap-6 mt-4 pt-4" style={{ borderTop: '1px solid var(--border)' }}>
+          <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--muted-foreground)' }}>
+            <span className="font-semibold" style={{ color: 'var(--foreground)' }}>Buget lunar</span>
+            <span className="flex items-center gap-1 text-emerald-600"><TrendingUp size={12} /> {h('monthly_budget').increases} creșteri</span>
+            <span className="flex items-center gap-1 text-red-500"><TrendingDown size={12} /> {h('monthly_budget').decreases} scăderi</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--muted-foreground)' }}>
+            <span className="font-semibold" style={{ color: 'var(--foreground)' }}>Obiectiv economii</span>
+            <span className="flex items-center gap-1 text-emerald-600"><TrendingUp size={12} /> {h('savings_goal').increases} creșteri</span>
+            <span className="flex items-center gap-1 text-red-500"><TrendingDown size={12} /> {h('savings_goal').decreases} scăderi</span>
+          </div>
+        </div>
       </div>
 
       {/* Chart */}
-      <div className="glass-card animate-fade-up" style={{ animationDelay: '200ms' }}>
-        <h3 className="text-sm font-semibold text-slate-700 mb-4">Cheltuieli vs. Limită pe categorie</h3>
-        <ResponsiveContainer width="100%" height={280}>
-          <BarChart data={chartData} layout="vertical" margin={{ left: 20 }}>
-            <XAxis type="number" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="name" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} width={100} />
-            <Tooltip
-              contentStyle={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 12, color: '#0F172A', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-              formatter={(val) => [`${val} RON`, '']}
-            />
-            <Bar dataKey="spent" radius={[0, 6, 6, 0]} barSize={20}>
-              {chartData.map((d, i) => <Cell key={i} fill={d.color} />)}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      {chartData.length > 0 && (
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '200ms' }}>
+          <h3 className="text-sm font-semibold mb-4" style={{ color: 'var(--foreground)' }}>Cheltuieli vs. Limită pe categorie</h3>
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={chartData} layout="vertical" margin={{ left: 20 }}>
+              <XAxis type="number" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis type="category" dataKey="name" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} width={100} />
+              <Tooltip
+                contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--foreground)', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                formatter={(val) => [`${val} RON`, '']}
+              />
+              <Bar dataKey="spent" radius={[0, 6, 6, 0]} barSize={20}>
+                {chartData.map((d, i) => <Cell key={i} fill={d.color} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
 
       {/* Category Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -130,24 +211,23 @@ export default function Budget() {
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{CAT_ICONS[c.cat]}</span>
                 <div>
-                  <p className="font-semibold text-slate-800">{CAT_LABELS[c.cat]}</p>
+                  <p className="font-semibold" style={{ color: 'var(--foreground)' }}>{CAT_LABELS[c.cat]}</p>
                   <p className="text-xs text-dim">{c.spent.toFixed(0)} / {c.limit > 0 ? `${c.limit} RON` : '—'}</p>
                 </div>
               </div>
               {c.limit > 0 && (
                 <span className={`text-sm font-semibold px-2.5 py-1 rounded-full ${
-                  c.pct <= 70 ? 'bg-success/10 text-success' :
-                  c.pct <= 100 ? 'bg-warning/10 text-warning' : 'bg-danger/10 text-danger'
+                  c.pct <= 70 ? 'bg-emerald-100 text-emerald-700' :
+                  c.pct <= 100 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
                 }`}>
                   {c.pct}%
                 </span>
               )}
             </div>
             {c.limit > 0 && (
-              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--muted)' }}>
                 <div className="h-full rounded-full transition-all duration-700" style={{
-                  width: `${Math.min(c.pct, 100)}%`,
-                  background: CAT_COLORS[c.cat]
+                  width: `${Math.min(c.pct, 100)}%`, background: CAT_COLORS[c.cat]
                 }} />
               </div>
             )}
@@ -156,9 +236,131 @@ export default function Budget() {
                 <AlertCircle size={12} /> Depășit cu {(c.spent - c.limit).toFixed(0)} RON
               </p>
             )}
+            {/* Per-category change history */}
+            {(h(c.cat).increases > 0 || h(c.cat).decreases > 0) && (
+              <div className="flex items-center gap-3 mt-2 pt-2 text-xs" style={{ borderTop: '1px solid var(--border)', color: 'var(--muted-foreground)' }}>
+                <span className="flex items-center gap-1 text-emerald-600"><TrendingUp size={10} /> {h(c.cat).increases}×</span>
+                <span className="flex items-center gap-1 text-red-400"><TrendingDown size={10} /> {h(c.cat).decreases}×</span>
+                <span>modificări limită</span>
+              </div>
+            )}
           </div>
         ))}
       </div>
+
+      {/* Settings Modal */}
+      {showSettings && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
+          onClick={e => { if (e.target === e.currentTarget) setShowSettings(false) }}>
+          <div className="w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+            style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
+
+            {/* Modal header */}
+            <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+              <div className="flex items-center gap-2">
+                <Settings size={18} className="text-primary" />
+                <h2 className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>Setează bugetul</h2>
+              </div>
+              <button onClick={() => setShowSettings(false)}
+                className="p-1.5 rounded-lg transition-all"
+                style={{ color: 'var(--muted-foreground)' }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--accent)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                <XIcon size={18} />
+              </button>
+            </div>
+
+            {/* Modal body */}
+            <div className="overflow-y-auto flex-1 px-6 py-5 space-y-6">
+
+              {/* Global settings */}
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--muted-foreground)' }}>General</p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium block mb-1" style={{ color: 'var(--foreground)' }}>
+                      Buget lunar (RON)
+                    </label>
+                    <div className="flex items-center gap-2 text-xs mb-1" style={{ color: 'var(--muted-foreground)' }}>
+                      <span className="text-emerald-600 flex items-center gap-0.5"><TrendingUp size={10} /> {h('monthly_budget').increases}</span>
+                      <span className="text-red-400 flex items-center gap-0.5"><TrendingDown size={10} /> {h('monthly_budget').decreases}</span>
+                      <span>modificări</span>
+                    </div>
+                    <input type="number" min="0" value={formBudget}
+                      onChange={e => setFormBudget(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl text-sm focus:outline-none transition-all"
+                      style={{ background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                      onFocus={e => e.target.style.borderColor = 'var(--primary)'}
+                      onBlur={e => e.target.style.borderColor = 'var(--border)'}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium block mb-1" style={{ color: 'var(--foreground)' }}>
+                      Obiectiv economii (RON)
+                    </label>
+                    <div className="flex items-center gap-2 text-xs mb-1" style={{ color: 'var(--muted-foreground)' }}>
+                      <span className="text-emerald-600 flex items-center gap-0.5"><TrendingUp size={10} /> {h('savings_goal').increases}</span>
+                      <span className="text-red-400 flex items-center gap-0.5"><TrendingDown size={10} /> {h('savings_goal').decreases}</span>
+                      <span>modificări</span>
+                    </div>
+                    <input type="number" min="0" value={formSavings}
+                      onChange={e => setFormSavings(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl text-sm focus:outline-none transition-all"
+                      style={{ background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                      onFocus={e => e.target.style.borderColor = 'var(--primary)'}
+                      onBlur={e => e.target.style.borderColor = 'var(--border)'}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Per-category limits */}
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--muted-foreground)' }}>Limite pe categorie</p>
+                <div className="space-y-3">
+                  {ALL_CATS.map(cat => (
+                    <div key={cat} className="flex items-center gap-3">
+                      <span className="text-xl w-7 text-center shrink-0">{CAT_ICONS[cat]}</span>
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between mb-0.5">
+                          <span className="text-sm font-medium" style={{ color: 'var(--foreground)' }}>{CAT_LABELS[cat]}</span>
+                          <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                            <span className="text-emerald-600 flex items-center gap-0.5"><TrendingUp size={10} /> {h(cat).increases}</span>
+                            <span className="text-red-400 flex items-center gap-0.5"><TrendingDown size={10} /> {h(cat).decreases}</span>
+                          </div>
+                        </div>
+                        <input type="number" min="0" placeholder="0 = fără limită"
+                          value={formLimits[cat] || ''}
+                          onChange={e => setFormLimits(prev => ({ ...prev, [cat]: e.target.value }))}
+                          className="w-full px-3 py-1.5 rounded-lg text-sm focus:outline-none transition-all"
+                          style={{ background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                          onFocus={e => e.target.style.borderColor = `${CAT_COLORS[cat]}`}
+                          onBlur={e => e.target.style.borderColor = 'var(--border)'}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Modal footer */}
+            <div className="px-6 py-4 flex items-center justify-end gap-3" style={{ borderTop: '1px solid var(--border)' }}>
+              <button onClick={() => setShowSettings(false)}
+                className="px-4 py-2 rounded-xl text-sm font-medium transition-all"
+                style={{ color: 'var(--muted-foreground)' }}>
+                Anulează
+              </button>
+              <button onClick={saveSettings} disabled={saving || saved}
+                className="px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2"
+                style={{ background: saved ? '#10B981' : 'var(--primary)', color: 'white', opacity: saving ? 0.7 : 1 }}>
+                {saved ? <><Check size={15} /> Salvat!</> : saving ? 'Se salvează...' : 'Salvează'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
