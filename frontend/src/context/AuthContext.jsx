@@ -7,7 +7,27 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem('user')) } catch { return null }
   })
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(!localStorage.getItem('token'))
+
+  // Auto-login as demo user if no token exists
+  useEffect(() => {
+    if (!localStorage.getItem('token')) {
+      autoDemo()
+    }
+  }, [])
+
+  const autoDemo = async () => {
+    try {
+      const { data } = await api.post('/auth/demo')
+      localStorage.setItem('token', data.access_token)
+      localStorage.setItem('user', JSON.stringify(data.user))
+      setUser(data.user)
+    } catch (err) {
+      console.log('Demo auto-login not available:', err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const login = async (email, password) => {
     const form = new URLSearchParams()
@@ -39,6 +59,17 @@ export function AuthProvider({ children }) {
   const updateUser = (updated) => {
     localStorage.setItem('user', JSON.stringify(updated))
     setUser(updated)
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: '#0B0D11' }}>
+        <div className="text-center">
+          <div className="w-12 h-12 border-3 border-[#FF6B00] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-[#6C7080] text-sm">Se încarcă FinWell...</p>
+        </div>
+      </div>
+    )
   }
 
   return (

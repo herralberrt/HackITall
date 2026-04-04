@@ -1,0 +1,179 @@
+import { useState } from 'react'
+import api from '../services/api'
+import { TrendingUp, TrendingDown, Target, Sparkles } from 'lucide-react'
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, ReferenceLine, Area, AreaChart
+} from 'recharts'
+
+export default function Simulate() {
+  const [months, setMonths] = useState(6)
+  const [reduction, setReduction] = useState(0)
+  const [extraIncome, setExtraIncome] = useState(0)
+  const [result, setResult] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [compared, setCompared] = useState(null)
+
+  const run = async () => {
+    setLoading(true)
+    try {
+      const { data } = await api.post('/simulate/', {
+        months, reduction_pct: reduction, extra_income: extraIncome,
+      })
+      setResult(data)
+
+      // Also run baseline for comparison
+      if (reduction > 0 || extraIncome > 0) {
+        const { data: baseline } = await api.post('/simulate/', {
+          months, reduction_pct: 0, extra_income: 0,
+        })
+        setCompared(baseline)
+      } else {
+        setCompared(null)
+      }
+    } catch (err) { console.error(err) }
+    finally { setLoading(false) }
+  }
+
+  const chartData = result?.projection?.map((p, i) => ({
+    name: `Luna ${p.month}`,
+    savings: p.cumulative_savings,
+    spending: p.projected_spending,
+    baseline: compared?.projection?.[i]?.cumulative_savings || null,
+  })) || []
+
+  return (
+    <div className="space-y-6">
+      <div className="animate-fade-up">
+        <h1 className="text-2xl font-bold text-white">Simulări financiare</h1>
+        <p className="text-dim mt-1">Ce se întâmplă dacă...?</p>
+      </div>
+
+      {/* Controls */}
+      <div className="glass-card animate-fade-up space-y-6" style={{ animationDelay: '100ms' }}>
+        <h3 className="text-sm font-medium text-dim flex items-center gap-2">
+          <Sparkles size={16} className="text-primary" /> Configurează simularea
+        </h3>
+
+        <div className="space-y-5">
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-dim">Perioada simulată</span>
+              <span className="font-medium text-white">{months} luni</span>
+            </div>
+            <input type="range" min={1} max={24} value={months} onChange={e => setMonths(+e.target.value)}
+              className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
+              style={{ background: `linear-gradient(to right, #FF6B00 ${(months/24)*100}%, #1E2231 ${(months/24)*100}%)` }} />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-dim">Reducere cheltuieli</span>
+              <span className="font-medium text-primary">{reduction}%</span>
+            </div>
+            <input type="range" min={0} max={50} value={reduction} onChange={e => setReduction(+e.target.value)}
+              className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
+              style={{ background: `linear-gradient(to right, #FF6B00 ${(reduction/50)*100}%, #1E2231 ${(reduction/50)*100}%)` }} />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-dim">Venit extra lunar</span>
+              <span className="font-medium text-success">{extraIncome} RON</span>
+            </div>
+            <input type="range" min={0} max={3000} step={100} value={extraIncome} onChange={e => setExtraIncome(+e.target.value)}
+              className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
+              style={{ background: `linear-gradient(to right, #10B981 ${(extraIncome/3000)*100}%, #1E2231 ${(extraIncome/3000)*100}%)` }} />
+          </div>
+        </div>
+
+        <button onClick={run} disabled={loading}
+          className="w-full py-3 bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2">
+          {loading ? (
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <><TrendingUp size={18} /> Rulează simularea</>
+          )}
+        </button>
+      </div>
+
+      {/* Results */}
+      {result && (
+        <>
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="glass-card animate-fade-up" style={{ animationDelay: '200ms' }}>
+              <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center mb-3">
+                <TrendingUp size={20} className="text-success" />
+              </div>
+              <p className="text-2xl font-bold text-white">{result.total_projected_savings.toLocaleString('ro-RO')} RON</p>
+              <p className="text-sm text-dim mt-1">Economii totale proiectate</p>
+              {compared && (
+                <p className="text-xs text-success mt-2">
+                  +{(result.total_projected_savings - compared.total_projected_savings).toFixed(0)} RON față de scenariul actual
+                </p>
+              )}
+            </div>
+
+            <div className="glass-card animate-fade-up" style={{ animationDelay: '300ms' }}>
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
+                <Target size={20} className="text-primary" />
+              </div>
+              <p className="text-2xl font-bold text-white">
+                {result.goal_reached_month ? `Luna ${result.goal_reached_month}` : '—'}
+              </p>
+              <p className="text-sm text-dim mt-1">Obiectiv economii atins</p>
+              {!result.goal_reached_month && (
+                <p className="text-xs text-warning mt-2">Obiectivul nu va fi atins în perioada simulată</p>
+              )}
+            </div>
+
+            <div className="glass-card animate-fade-up" style={{ animationDelay: '400ms' }}>
+              <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center mb-3">
+                <TrendingDown size={20} className="text-blue-400" />
+              </div>
+              <p className="text-2xl font-bold text-white">{result.monthly_avg.toLocaleString('ro-RO')} RON</p>
+              <p className="text-sm text-dim mt-1">Cheltuieli medii lunare</p>
+            </div>
+          </div>
+
+          {/* Chart */}
+          <div className="glass-card animate-fade-up" style={{ animationDelay: '500ms' }}>
+            <h3 className="text-sm font-medium text-dim mb-4">Proiecție economii cumulate</h3>
+            <ResponsiveContainer width="100%" height={320}>
+              <AreaChart data={chartData}>
+                <defs>
+                  <linearGradient id="savingsGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="baselineGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#6C7080" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="#6C7080" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E2231" />
+                <XAxis dataKey="name" tick={{ fill: '#6C7080', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: '#6C7080', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ background: '#1C2030', border: '1px solid #1E2231', borderRadius: 12, color: '#F1F3F5' }} />
+                <ReferenceLine y={result.savings_goal} stroke="#FF6B00" strokeDasharray="5 5" label={{ value: 'Obiectiv', fill: '#FF6B00', fontSize: 11 }} />
+                {compared && (
+                  <Area type="monotone" dataKey="baseline" stroke="#6C7080" strokeWidth={1} strokeDasharray="4 4"
+                    fill="url(#baselineGrad)" name="Fără schimbări" dot={false} />
+                )}
+                <Area type="monotone" dataKey="savings" stroke="#10B981" strokeWidth={2}
+                  fill="url(#savingsGrad)" name="Cu optimizare"
+                  dot={{ fill: '#10B981', strokeWidth: 0, r: 3 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Summary text */}
+          <div className="glass-card animate-fade-up border-primary/20" style={{ animationDelay: '600ms' }}>
+            <p className="text-white font-medium">📊 {result.summary}</p>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
