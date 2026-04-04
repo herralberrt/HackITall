@@ -1,0 +1,30 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.database import engine, Base
+from app.routers import auth, transactions, budget, wellbeing, coach, habits, simulate
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="FinWell API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
+app.include_router(transactions.router, prefix="/api/transactions", tags=["transactions"])
+app.include_router(budget.router, prefix="/api/budget", tags=["budget"])
+app.include_router(wellbeing.router, prefix="/api/wellbeing", tags=["wellbeing"])
+app.include_router(coach.router, prefix="/api/coach", tags=["coach"])
+app.include_router(habits.router, prefix="/api/habits", tags=["habits"])
+app.include_router(simulate.router, prefix="/api/simulate", tags=["simulate"])
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}

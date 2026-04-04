@@ -1,0 +1,117 @@
+from sqlalchemy import Column, Integer, String, Float, Boolean, DateTime, ForeignKey, Enum, Text
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+import enum
+
+from app.database import Base
+
+
+class MoodType(str, enum.Enum):
+    great = "great"
+    good = "good"
+    neutral = "neutral"
+    bad = "bad"
+    terrible = "terrible"
+
+
+class CategoryType(str, enum.Enum):
+    food = "food"
+    transport = "transport"
+    entertainment = "entertainment"
+    health = "health"
+    shopping = "shopping"
+    utilities = "utilities"
+    rent = "rent"
+    savings = "savings"
+    other = "other"
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    full_name = Column(String, nullable=False)
+    monthly_budget = Column(Float, default=3000.0)
+    savings_goal = Column(Float, default=500.0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    transactions = relationship("Transaction", back_populates="owner")
+    budget_categories = relationship("BudgetCategory", back_populates="owner")
+    habit_streaks = relationship("HabitStreak", back_populates="owner")
+    mood_logs = relationship("MoodLog", back_populates="owner")
+    wellbeing_scores = relationship("WellbeingScore", back_populates="owner")
+
+
+class Transaction(Base):
+    __tablename__ = "transactions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    amount = Column(Float, nullable=False)
+    description = Column(String, nullable=False)
+    category = Column(Enum(CategoryType), default=CategoryType.other)
+    date = Column(DateTime(timezone=True), server_default=func.now())
+    mood = Column(Enum(MoodType), nullable=True)
+    is_planned = Column(Boolean, default=True)
+    # 24h enforcer
+    is_pending = Column(Boolean, default=False)
+    pending_until = Column(DateTime(timezone=True), nullable=True)
+    # temptation bundling
+    bundled_savings = Column(Float, default=0.0)
+
+    owner = relationship("User", back_populates="transactions")
+
+
+class BudgetCategory(Base):
+    __tablename__ = "budget_categories"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    category = Column(Enum(CategoryType), nullable=False)
+    limit = Column(Float, nullable=False)
+    month = Column(Integer, nullable=False)
+    year = Column(Integer, nullable=False)
+
+    owner = relationship("User", back_populates="budget_categories")
+
+
+class HabitStreak(Base):
+    __tablename__ = "habit_streaks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    current_streak = Column(Integer, default=0)
+    longest_streak = Column(Integer, default=0)
+    last_check_date = Column(DateTime(timezone=True), nullable=True)
+    total_days_on_budget = Column(Integer, default=0)
+
+    owner = relationship("User", back_populates="habit_streaks")
+
+
+class MoodLog(Base):
+    __tablename__ = "mood_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    mood = Column(Enum(MoodType), nullable=False)
+    note = Column(Text, nullable=True)
+    date = Column(DateTime(timezone=True), server_default=func.now())
+
+    owner = relationship("User", back_populates="mood_logs")
+
+
+class WellbeingScore(Base):
+    __tablename__ = "wellbeing_scores"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    score = Column(Float, nullable=False)
+    budget_adherence = Column(Float, default=0.0)
+    savings_progress = Column(Float, default=0.0)
+    streak_bonus = Column(Float, default=0.0)
+    mood_factor = Column(Float, default=0.0)
+    date = Column(DateTime(timezone=True), server_default=func.now())
+
+    owner = relationship("User", back_populates="wellbeing_scores")
