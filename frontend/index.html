@@ -7,8 +7,15 @@
     <meta name="description" content="Paylo — AI-powered Financial Wellbeing companion. Track spending, build healthy habits, simulate your financial future." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
     <title>Paylo — Financial Wellbeing</title>
+    <script>
+      // Apply dark mode before paint to avoid flash
+      if (localStorage.getItem('paylo-theme') === 'dark' ||
+          (!localStorage.getItem('paylo-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -24,10 +24,10 @@ const CAT_LABELS = {
 }
 
 const TOOLTIP_STYLE = {
-  background: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  background: 'var(--card)',
+  border: '1px solid var(--border)',
   borderRadius: 12,
-  color: '#0F172A',
+  color: 'var(--foreground)',
   boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
   fontSize: 12,
 }
@@ -47,8 +47,8 @@ function WellbeingGauge({ score, color }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-bold text-slate-800">{Math.round(score)}</span>
-        <span className="text-xs text-dim mt-1">/ 100</span>
+        <span className="text-4xl font-bold" style={{ color: 'var(--foreground)' }}>{Math.round(score)}</span>
+        <span className="text-xs mt-1" style={{ color: 'var(--muted-foreground)' }}>/ 100</span>
       </div>
     </div>
   )
@@ -62,8 +62,8 @@ function StatCard({ icon: Icon, label, value, sub, color, delay = 0, cardClass =
           <Icon size={20} className="text-white" />
         </div>
       </div>
-      <p className="text-2xl font-bold text-slate-800">{value}</p>
-      <p className="text-sm text-dim mt-1">{label}</p>
+      <p className="text-2xl font-bold" style={{ color: 'var(--foreground)' }}>{value}</p>
+      <p className="text-sm mt-1" style={{ color: 'var(--muted-foreground)' }}>{label}</p>
       {sub && <p className="text-xs mt-2 font-semibold" style={{ color }}>{sub}</p>}
     </div>
   )
@@ -157,7 +157,7 @@ export default function Home() {
       <div className="animate-fade-up">
         <h1 className="text-2xl font-bold">
           <span className="gradient-heading">Bine ai revenit,&nbsp;</span>
-          <span className="text-slate-800">{user?.full_name?.split(' ')[0] || 'Alex'}! 👋</span>
+          <span style={{ color: 'var(--foreground)' }}>{user?.full_name?.split(' ')[0] || 'Alex'}! 👋</span>
         </h1>
         <p className="text-dim mt-1">
           {new Date().toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
