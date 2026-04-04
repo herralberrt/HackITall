@@ -113,9 +113,10 @@ export default function Coach() {
               <button
                 onClick={() => send()}
                 disabled={!input.trim() || loading}
-                className="p-2 rounded-lg transition-all disabled:opacity-20 disabled:cursor-not-allowed shrink-0 mb-0.5"
+                className="p-2.5 rounded-xl transition-all disabled:opacity-20 disabled:cursor-not-allowed shrink-0 mb-0.5"
                 style={{ background: 'var(--primary)', color: 'var(--primary-foreground)' }}
               >
+                <Send size={18} />
               </button>
             </div>
           </div>
@@ -218,9 +219,10 @@ export default function Coach() {
                 <button
                   onClick={() => send()}
                   disabled={!input.trim() || loading}
-                  className="p-2 rounded-lg transition-all disabled:opacity-20 disabled:cursor-not-allowed shrink-0 mb-0.5"
+                  className="p-2.5 rounded-xl transition-all disabled:opacity-20 disabled:cursor-not-allowed shrink-0 mb-0.5"
                   style={{ background: 'var(--primary)', color: 'var(--primary-foreground)' }}
                 >
+                  <Send size={18} />
                 </button>
               </div>
             </div>
