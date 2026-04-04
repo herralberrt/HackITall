@@ -4,18 +4,18 @@ import { Send, Bot, User, Sparkles, Lightbulb } from 'lucide-react'
 
 const SUGGESTIONS = [
   'Cum arată bugetul meu luna asta?',
-  'Pot să-mi permit niște haine de 300 RON?',
+  'Vreau să-mi cumpăr niște căști. Mă sfătuiești?',
   'Ce categorii mă costă cel mai mult?',
   'Cum pot economisi mai mult?',
   'Am cheltuit prea mult pe mâncare?',
-  'Ce obiective financiare îmi recomanzi?',
+  'Merită să profit de reducerile Black Friday?',
 ]
 
 export default function Coach() {
   const [messages, setMessages] = useState([
     {
       role: 'ai',
-      text: 'Salut! 👋 Sunt Paylo Coach, asistentul tău financiar personal. Pot să te ajut cu:\n\n• Analiza cheltuielilor tale\n• Sugestii de economisire\n• Evaluarea unei achiziții\n• Sfaturi personalizate bazate pe datele tale\n\nCum te pot ajuta azi?',
+      text: 'Salut! 👋 Sunt Paylo Coach, asistentul tău financiar personal. Pot să te ajut cu:\n\n• Analiza cheltuielilor tale\n• Sugestii de economisire\n• Evaluarea unei achiziții (cu context economic actual)\n• Sfaturi personalizate bazate pe datele tale reale\n\nÎntreabă-mă orice — de la "Pot să-mi permit niște căști?" la "Cum mă afectează inflația?"',
     },
   ])
   const [input, setInput] = useState('')
@@ -31,12 +31,22 @@ export default function Coach() {
     const msg = text || input.trim()
     if (!msg || loading) return
 
-    setMessages(prev => [...prev, { role: 'user', text: msg }])
+    const updatedMessages = [...messages, { role: 'user', text: msg }]
+    setMessages(updatedMessages)
     setInput('')
     setLoading(true)
 
     try {
-      const { data } = await api.post('/coach/', { message: msg })
+      // Send conversation history (exclude the initial greeting) for multi-turn context
+      const history = updatedMessages
+        .slice(1)  // skip AI greeting
+        .slice(-10) // keep last 10 messages
+        .map(m => ({ role: m.role, text: m.text }))
+
+      const { data } = await api.post('/coach/', {
+        message: msg,
+        history: history.slice(0, -1), // exclude the current message from history
+      })
       setMessages(prev => [...prev, { role: 'ai', text: data.reply }])
     } catch (err) {
       setMessages(prev => [...prev, {
@@ -63,7 +73,7 @@ export default function Coach() {
         <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
           <Bot size={28} className="text-primary" /> AI Coach
         </h1>
-        <p className="text-dim mt-1">Asistentul tău financiar personal — bazat pe datele tale reale</p>
+        <p className="text-dim mt-1">Asistentul tău financiar personal — bazat pe datele tale reale + context economic actual</p>
       </div>
 
       {/* Messages */}

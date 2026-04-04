@@ -1,7 +1,8 @@
 from datetime import datetime, date, timezone
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
 from app.database import get_db
 from app.models.models import Transaction, HabitStreak, User
@@ -9,7 +10,7 @@ from app.services.auth_service import get_current_user
 from app.config import settings
 
 router = APIRouter()
-_openai_client = OpenAI(api_key=settings.OPENAI_API_KEY)
+_gemini_client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
 
 def _generate_streak_fail_message(user: User, lost_streak: int) -> str:
@@ -25,16 +26,16 @@ def _generate_streak_fail_message(user: User, lost_streak: int) -> str:
             f"Nu judeca. Întreabă ce s-a întâmplat și oferă un sfat concret pentru a relua streakul mâine. "
             f"Tonul trebuie să fie ca al unui prieten, nu al unui bancher."
         )
-        resp = _openai_client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[
-                {"role": "system", "content": "Ești Paylo, un AI coach financiar empatic care vorbește în română."},
-                {"role": "user", "content": prompt},
-            ],
-            max_tokens=150,
-            temperature=0.8,
+        resp = _gemini_client.models.generate_content(
+            model="gemini-3.1-pro-preview",
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction="Ești Paylo, un AI coach financiar empatic care vorbește în română.",
+                max_output_tokens=150,
+                temperature=0.8,
+            ),
         )
-        return resp.choices[0].message.content
+        return resp.text
     except Exception:
         return f"Ai pierdut un streak de {lost_streak} zile, dar asta nu te definește. Ce s-a întâmplat azi? Mâine e o nouă șansă să reiei de la 0. 💪"
 
