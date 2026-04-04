@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Flame, Eye, EyeOff, Target, Heart, Zap, Shield } from 'lucide-react'
+import { Eye, EyeOff, Target, Heart, Zap, Shield } from 'lucide-react'
+import robotImg from '../assets/robot.png'
 
 const GOAL_OPTIONS = [
   { value: 'save_more', label: '💰 Economisesc mai mult', desc: 'Vreau să pun bani deoparte' },
@@ -59,9 +60,7 @@ export default function Register() {
       <div className="w-full max-w-lg animate-fade-up">
         {/* Logo */}
         <div className="text-center mb-6">
-          <div className="w-14 h-14 rounded-2xl bg-primary mx-auto flex items-center justify-center mb-3 pulse-glow shadow-lg">
-            <Flame size={26} className="text-white" />
-          </div>
+          <img src={robotImg} alt="Paylo" className="w-16 h-16 object-contain mx-auto mb-3 rounded-2xl" />
           <h1 className="text-3xl font-bold">
             <span className="text-primary">Pay</span><span className="text-slate-800">lo</span>
           </h1>

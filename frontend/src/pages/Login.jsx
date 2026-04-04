@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Flame, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
+import robotImg from '../assets/robot.png'
 
 export default function Login() {
   const { login } = useAuth()
@@ -29,9 +30,7 @@ export default function Login() {
       <div className="w-full max-w-md animate-fade-up">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-primary mx-auto flex items-center justify-center mb-4 pulse-glow shadow-lg">
-            <Flame size={30} className="text-white" />
-          </div>
+          <img src={robotImg} alt="Paylo" className="w-20 h-20 object-contain mx-auto mb-4 rounded-2xl" />
           <h1 className="text-4xl font-bold">
             <span className="text-primary">Pay</span><span className="text-slate-800">lo</span>
           </h1>

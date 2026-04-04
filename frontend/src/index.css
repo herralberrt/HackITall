@@ -32,7 +32,8 @@
 }
 
 body {
-  background-color: #F0F4F8;
+  background: linear-gradient(160deg, #FFF7F0 0%, #F0F4FB 40%, #EEFBF6 100%);
+  background-attachment: fixed;
   color: #0F172A;
   min-height: 100vh;
 }
@@ -55,6 +56,26 @@ body {
 .glass-card:hover {
   border-color: rgba(255, 107, 0, 0.25);
   box-shadow: 0 4px 16px rgba(255, 107, 0, 0.08);
+}
+
+/* Colorful stat cards */
+.card-orange { background: linear-gradient(135deg, #FFF7F0 0%, #FFFFFF 100%); border-color: #FFD4A8; }
+.card-orange:hover { border-color: #FF6B00; }
+.card-blue   { background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%); border-color: #BFDBFE; }
+.card-blue:hover   { border-color: #3B82F6; }
+.card-purple { background: linear-gradient(135deg, #F5F3FF 0%, #FFFFFF 100%); border-color: #DDD6FE; }
+.card-purple:hover { border-color: #8B5CF6; }
+.card-green  { background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%); border-color: #A7F3D0; }
+.card-green:hover  { border-color: #10B981; }
+.card-pink   { background: linear-gradient(135deg, #FDF2F8 0%, #FFFFFF 100%); border-color: #FBCFE8; }
+.card-pink:hover   { border-color: #EC4899; }
+
+/* Page title gradient */
+.gradient-heading {
+  background: linear-gradient(135deg, #FF6B00 0%, #8B5CF6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 /* Gauge animation */

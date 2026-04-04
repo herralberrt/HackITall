@@ -54,17 +54,17 @@ function WellbeingGauge({ score, color }) {
   )
 }
 
-function StatCard({ icon: Icon, label, value, sub, color, delay = 0 }) {
+function StatCard({ icon: Icon, label, value, sub, color, delay = 0, cardClass = '' }) {
   return (
-    <div className="glass-card animate-fade-up" style={{ animationDelay: `${delay}ms` }}>
+    <div className={`glass-card animate-fade-up ${cardClass}`} style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-start justify-between mb-3">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}18` }}>
-          <Icon size={20} style={{ color }} />
+        <div className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm" style={{ background: color, boxShadow: `0 4px 14px ${color}50` }}>
+          <Icon size={20} className="text-white" />
         </div>
       </div>
       <p className="text-2xl font-bold text-slate-800">{value}</p>
       <p className="text-sm text-dim mt-1">{label}</p>
-      {sub && <p className="text-xs mt-2 font-medium" style={{ color }}>{sub}</p>}
+      {sub && <p className="text-xs mt-2 font-semibold" style={{ color }}>{sub}</p>}
     </div>
   )
 }
@@ -152,8 +152,9 @@ export default function Home() {
     <div className="space-y-6">
       {/* Header */}
       <div className="animate-fade-up">
-        <h1 className="text-2xl font-bold text-slate-800">
-          Bine ai revenit, {user?.full_name?.split(' ')[0] || 'Alex'}! 👋
+        <h1 className="text-2xl font-bold">
+          <span className="gradient-heading">Bine ai revenit,&nbsp;</span>
+          <span className="text-slate-800">{user?.full_name?.split(' ')[0] || 'Alex'}! 👋</span>
         </h1>
         <p className="text-dim mt-1">
           {new Date().toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
@@ -196,7 +197,7 @@ export default function Home() {
       {/* Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Wellbeing Score */}
-        <div className="glass-card animate-fade-up" style={{ animationDelay: '100ms' }}>
+        <div className="glass-card card-orange animate-fade-up" style={{ animationDelay: '100ms' }}>
           <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
             <ShieldCheck size={16} className="text-primary" /> Wellbeing Score
           </h3>
@@ -236,13 +237,14 @@ export default function Home() {
           sub={streak?.next_milestone ? `🎯 Următor milestone: ${streak.next_milestone} zile` : '🏆 Streak maxim atins!'}
           color="#FF6B00"
           delay={200}
+          cardClass="card-orange"
         />
 
         {/* Budget Remaining */}
-        <div className="glass-card animate-fade-up" style={{ animationDelay: '300ms' }}>
+        <div className="glass-card card-blue animate-fade-up" style={{ animationDelay: '300ms' }}>
           <div className="flex items-start justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-50">
-              <Wallet size={20} className="text-blue-500" />
+            <div className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm" style={{ background: '#3B82F6', boxShadow: '0 4px 14px #3B82F650' }}>
+              <Wallet size={20} className="text-white" />
             </div>
             <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
               budgetPct <= 70 ? 'bg-emerald-50 text-emerald-700' :

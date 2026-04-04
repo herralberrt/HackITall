@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
-import { Flame, ChevronRight, ArrowRight, RotateCcw } from 'lucide-react'
+import { ChevronRight, ArrowRight, RotateCcw } from 'lucide-react'
+import robotImg from '../assets/robot.png'
 
 const PROFILE_COLORS = {
   rational: { bg: 'bg-emerald-50', border: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-700', bar: '#10B981', progress: 'bg-emerald-400' },
@@ -87,9 +88,7 @@ export default function Fomo() {
 
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-primary mx-auto flex items-center justify-center mb-3 pulse-glow shadow-lg">
-            <Flame size={26} className="text-white" />
-          </div>
+          <img src={robotImg} alt="Paylo" className="w-16 h-16 object-contain mx-auto mb-3 rounded-2xl" />
           <h1 className="text-3xl font-bold">
             <span className="text-primary">Pay</span><span className="text-slate-800">lo</span>
           </h1>
