@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
 import {
   Flame, TrendingDown, TrendingUp, Wallet, AlertTriangle,
-  Clock, Check, X as XIcon, Zap, ShieldCheck, Brain
+  Clock, Check, X as XIcon, Zap, ShieldCheck, Brain, Newspaper, TrendingDown as TrendDown
 } from 'lucide-react'
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
@@ -79,6 +79,7 @@ export default function Home() {
   const [pending, setPending] = useState([])
   const [transactions, setTransactions] = useState([])
   const [allTx, setAllTx] = useState([])
+  const [worldInsights, setWorldInsights] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -87,7 +88,7 @@ export default function Home() {
 
   const loadData = async () => {
     try {
-      const [wb, st, sm, hi, tr, pd, tx, all] = await Promise.all([
+      const [wb, st, sm, hi, tr, pd, tx, all, wi] = await Promise.all([
         api.get('/wellbeing/score'),
         api.get('/habits/'),
         api.get('/transactions/summary'),
@@ -96,6 +97,7 @@ export default function Home() {
         api.get('/transactions/pending'),
         api.get('/transactions/?limit=5'),
         api.get('/transactions/?limit=60'),
+        api.get('/world-events/insights'),
       ])
       setWellbeing(wb.data)
       setStreak(st.data)
@@ -105,6 +107,7 @@ export default function Home() {
       setPending(pd.data)
       setTransactions(tx.data)
       setAllTx(all.data)
+      setWorldInsights(wi.data)
     } catch (err) {
       console.error('Failed to load dashboard:', err)
     } finally {
@@ -381,6 +384,53 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* World Events Insights */}
+      {worldInsights && (
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '650ms' }}>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <Newspaper size={16} className="text-indigo-500" /> Ce se întâmplă în lume — Impact financiar
+            </h3>
+            <div className="flex items-center gap-2">
+              {worldInsights.fomo_alert && (
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 animate-pulse">
+                  ⚠️ FOMO Alert
+                </span>
+              )}
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${
+                worldInsights.overall_context === 'favorabil'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : worldInsights.overall_context === 'nefavorabil'
+                  ? 'bg-red-50 text-red-700 border-red-200'
+                  : 'bg-slate-50 text-slate-600 border-slate-200'
+              }`}>
+                Context {worldInsights.overall_context}
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-dim mb-4">{worldInsights.summary}</p>
+          {worldInsights.personalized_tips?.length > 0 && (
+            <div className="space-y-3">
+              {worldInsights.personalized_tips.map((tip, i) => (
+                <div key={i} className={`rounded-2xl px-4 py-3 border flex items-start gap-3 ${
+                  tip.impact === 'negative' ? 'bg-red-50 border-red-100' :
+                  tip.impact === 'positive' ? 'bg-emerald-50 border-emerald-100' :
+                  'bg-indigo-50 border-indigo-100'
+                }`}>
+                  <span className="text-lg shrink-0 mt-0.5">
+                    {tip.impact === 'negative' ? '📉' : tip.impact === 'positive' ? '📈' : '📊'}
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-slate-700 mb-0.5">{tip.event_title}</p>
+                    <p className="text-sm text-slate-600">{tip.tip}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
