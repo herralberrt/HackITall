@@ -97,14 +97,149 @@ MOOD_PROFILES = {
     "april": ["great", "good", "great", "good"],
 }
 
+# ── Profile: GOOD spender ─────────────────────────────────────────────────
+MONTHS_GOOD = [
+    (2025, 11, "november", 4, 1, 1, 0.1),
+    (2025, 12, "december", 4, 1, 2, 0.15),
+    (2026, 1,  "january",  4, 0, 1, 0.05),
+    (2026, 2,  "february", 4, 1, 1, 0.1),
+    (2026, 3,  "march",    4, 0, 1, 0.05),
+    (2026, 4,  "april",    2, 0, 0, 0.0),
+]
+
+MOOD_PROFILES_GOOD = {
+    "november": ["good", "great", "good", "good"],
+    "december": ["good", "good", "great", "great"],
+    "january":  ["great", "good", "good", "great"],
+    "february": ["great", "great", "good", "great"],
+    "march":    ["great", "great", "great", "good"],
+    "april":    ["great", "great"],
+}
+
+FIXED_GOOD = [
+    ("Chirie apartament", "rent", 1500, True, None),
+    ("Digi Internet",     "utilities", 45, True, None),
+    ("Orange Abonament",  "utilities", 30, True, None),
+    ("Netflix",           "entertainment", 32, True, None),
+    ("Sala fitness",      "health", 120, True, None),
+    ("Economii lunare",   "savings", 600, True, None),
+]
+
+EXTRAS_GOOD = {
+    "december": [("Cadou Crăciun familie", "shopping", 300, "good")],
+    "february": [("Cina în oraș Valentine's", "food", 120, "great")],
+}
+
+# ── Profile: BAD spender ──────────────────────────────────────────────────
+MONTHS_BAD = [
+    (2025, 11, "november", 2, 8, 5, 0.9),
+    (2025, 12, "december", 2, 9, 6, 1.0),
+    (2026, 1,  "january",  2, 7, 5, 0.85),
+    (2026, 2,  "february", 2, 8, 5, 0.9),
+    (2026, 3,  "march",    2, 7, 4, 0.8),
+    (2026, 4,  "april",    1, 5, 3, 0.7),
+]
+
+MOOD_PROFILES_BAD = {
+    "november": ["bad", "terrible", "bad", "neutral", "bad", "terrible"],
+    "december": ["bad", "terrible", "bad", "bad", "neutral", "terrible", "bad"],
+    "january":  ["terrible", "bad", "bad", "terrible", "bad"],
+    "february": ["bad", "terrible", "bad", "bad"],
+    "march":    ["bad", "neutral", "bad", "bad", "terrible"],
+    "april":    ["bad", "terrible"],
+}
+
+FIXED_BAD = [
+    ("Chirie apartament", "rent", 2200, True, None),
+    ("Digi Internet + TV", "utilities", 80, True, None),
+    ("Netflix",            "entertainment", 45, True, None),
+    ("HBO Max",            "entertainment", 39, True, None),
+    ("Disney+",            "entertainment", 30, True, None),
+    ("Spotify",            "entertainment", 25, True, None),
+]
+
+EXTRAS_BAD = {
+    "november": [
+        ("Zara - haine", "shopping", 580, "neutral"),
+        ("Elefant - gadget", "shopping", 750, "bad"),
+        ("Bar Centrul Vechi", "entertainment", 310, "bad"),
+        ("eMAG - telefon nou", "shopping", 4200, "great"),
+    ],
+    "december": [
+        ("Black Friday shopping binge", "shopping", 1800, "good"),
+        ("Cadouri Crăciun last minute", "shopping", 900, "bad"),
+        ("Revelion VIP", "entertainment", 600, "great"),
+        ("H&M compulsiv", "shopping", 450, "neutral"),
+    ],
+    "january": [
+        ("eMAG - laptop gaming", "shopping", 5500, "happy"),
+        ("Livrare alcool", "food", 180, "bad"),
+        ("PC Garage - upgrade", "shopping", 800, "neutral"),
+    ],
+    "february": [
+        ("Cadou scump Valentine's", "shopping", 700, "good"),
+        ("Restaurant de lux", "food", 400, "great"),
+        ("Zara - haineshopping", "shopping", 620, "neutral"),
+    ],
+    "march": [
+        ("Altex binge", "shopping", 1200, "neutral"),
+        ("Comenzi food zilnic", "food", 250, "bad"),
+    ],
+    "april": [
+        ("Steam bundle impulsiv", "entertainment", 380, "bad"),
+    ],
+}
+
+# ── Profile: NEUTRAL spender ──────────────────────────────────────────────
+MONTHS_NEUTRAL = [
+    (2025, 11, "november", 3, 3, 2, 0.4),
+    (2025, 12, "december", 4, 4, 3, 0.6),
+    (2026, 1,  "january",  3, 2, 2, 0.25),
+    (2026, 2,  "february", 3, 2, 2, 0.35),
+    (2026, 3,  "march",    3, 2, 2, 0.2),
+    (2026, 4,  "april",    2, 1, 1, 0.15),
+]
+
+MOOD_PROFILES_NEUTRAL = {
+    "november": ["neutral", "good", "neutral", "bad", "good"],
+    "december": ["neutral", "good", "neutral", "good", "neutral"],
+    "january":  ["neutral", "neutral", "good", "neutral"],
+    "february": ["good", "neutral", "good", "neutral"],
+    "march":    ["good", "neutral", "good", "good"],
+    "april":    ["neutral", "good"],
+}
+
+FIXED_NEUTRAL = [
+    ("Chirie apartament", "rent", 1600, True, None),
+    ("Digi Internet",      "utilities", 50, True, None),
+    ("Orange Abonament",   "utilities", 35, True, None),
+    ("Netflix",            "entertainment", 40, True, None),
+    ("Sala fitness",       "health", 100, True, None),
+]
+
+EXTRAS_NEUTRAL = {
+    "november": [("Zara - haine toamnă", "shopping", 220, "neutral")],
+    "december": [
+        ("Cadou Crăciun", "shopping", 300, "good"),
+        ("Cumpărături festive online", "shopping", 180, "neutral"),
+    ],
+    "february": [("Cadou Valentine's Day", "shopping", 150, "good")],
+    "march":    [("Dr. Max farmacie", "health", 70, "neutral")],
+}
+
 
 def create_transactions(db, user_id):
-    """Generate 6 months of realistic transactions."""
+    """Generate 6 months of transactions for the original demo user."""
+    return _build_transactions(db, user_id, MONTHS, FIXED_MONTHLY, UNPLANNED_EXTRAS)
+
+
+def _build_transactions(db, user_id, months_cfg, fixed_monthly, extras, mood_profiles=None):
+    """Generic transaction builder used by all profiles."""
     all_txs = []
 
-    for year, month, name, n_grocery, n_delivery, n_rides, chaos in MONTHS:
+    for year, month, name, n_grocery, n_delivery, n_rides, chaos in months_cfg:
         # Fixed monthly expenses (day 1-5)
-        for desc, cat, amount, planned, mood in FIXED_MONTHLY:
+        for desc, cat, amount, planned, mood in fixed_monthly:
             tx = Transaction(
                 user_id=user_id,
                 amount=amount,
@@ -170,8 +305,10 @@ def create_transactions(db, user_id):
             all_txs.append(tx)
 
         # Month-specific unplanned extras
-        extras = UNPLANNED_EXTRAS.get(name, [])
-        for desc, cat, amount, mood in extras:
+        month_extras = extras.get(name, [])
+        for desc, cat, amount, mood in month_extras:
+            # guard: mood must be a valid MoodType value
+            safe_mood = mood if mood in ("great", "good", "neutral", "bad", "terrible") else "neutral"
             variation = round(amount * random.uniform(0.9, 1.1), 2)
             tx = Transaction(
                 user_id=user_id,
@@ -179,7 +316,7 @@ def create_transactions(db, user_id):
                 description=desc,
                 category=CategoryType(cat),
                 date=rand_date(year, month, 8, 26),
-                mood=MoodType(mood),
+                mood=MoodType(safe_mood),
                 is_planned=False,
                 is_pending=False,
                 bundled_savings=round(variation * 0.15, 2) if variation > 50 else 0,
@@ -224,10 +361,12 @@ def create_pending_transactions(db, user_id):
     db.commit()
 
 
-def create_mood_logs(db, user_id):
+def create_mood_logs(db, user_id, months_cfg=None, mood_profiles_cfg=None):
     """Generate mood logs over 6 months."""
-    for year, month, name, *_ in MONTHS:
-        moods = MOOD_PROFILES.get(name, ["neutral"])
+    months_cfg = months_cfg or MONTHS
+    mood_profiles_cfg = mood_profiles_cfg or MOOD_PROFILES
+    for year, month, name, *_ in months_cfg:
+        moods = mood_profiles_cfg.get(name, ["neutral"])
         for i, mood_val in enumerate(moods):
             day = min(2 + i * 4, 28)
             log = MoodLog(
@@ -240,11 +379,13 @@ def create_mood_logs(db, user_id):
     db.commit()
 
 
-def create_wellbeing_scores(db, user_id, transactions):
+def create_wellbeing_scores(db, user_id, transactions, monthly_budget=4500.0, months_cfg=None, mood_profiles_cfg=None):
     """Compute and store weekly wellbeing scores."""
     mood_map = {"terrible": 1, "bad": 2, "neutral": 3, "good": 4, "great": 5}
+    months_cfg = months_cfg or MONTHS
+    mood_profiles_cfg = mood_profiles_cfg or MOOD_PROFILES
 
-    for year, month, name, *_ in MONTHS:
+    for year, month, name, *_ in months_cfg:
         monthly_txs = [
             t for t in transactions
             if t.date.month == month and t.date.year == year and not t.is_pending
@@ -252,16 +393,16 @@ def create_wellbeing_scores(db, user_id, transactions):
         total_spent = sum(t.amount for t in monthly_txs)
         total_bundled = sum(t.bundled_savings for t in monthly_txs)
 
-        moods = MOOD_PROFILES.get(name, ["neutral"])
+        moods = mood_profiles_cfg.get(name, ["neutral"])
         mood_avg = sum(mood_map.get(m, 3) for m in moods) / len(moods)
 
         # Streak increases over time (story: user improves)
-        month_index = MONTHS.index((year, month, name, *_[0:]))
+        month_index = months_cfg.index((year, month, name, *_[0:]))
         streak = max(0, (month_index - 1) * 5 + random.randint(0, 4))
 
         result = compute_wellbeing_score(
             total_spent=total_spent,
-            monthly_budget=4500.0,
+            monthly_budget=monthly_budget,
             savings_goal=800.0,
             actual_savings=total_bundled,
             current_streak=streak,
@@ -374,56 +515,138 @@ def seed():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
 
-    # Check if demo user already exists
+    # ── Original demo user ────────────────────────────────────────────────
     existing = db.query(User).filter(User.email == "demo@paylo.ro").first()
-    if existing:
-        print("⚠️  Demo user already exists. Skipping seed.")
-        db.close()
-        return
+    if not existing:
+        print("🌱 Seeding original demo user...")
+        user = User(
+            email="demo@paylo.ro",
+            hashed_password=get_password_hash("demo123"),
+            full_name="Alex Popescu",
+            monthly_budget=4500.0,
+            savings_goal=800.0,
+            financial_values="familie, calatorii, siguranta financiara",
+            stress_triggers="oboseala, deadline-uri la munca, certuri",
+            main_goal="fond urgenta",
+            strict_level=3,
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        txs = create_transactions(db, user.id)
+        create_pending_transactions(db, user.id)
+        create_mood_logs(db, user.id)
+        create_wellbeing_scores(db, user.id, txs)
+        create_budget_categories(db, user.id)
+        create_habit_streak(db, user.id)
+        create_purchase_moods(db, user.id, txs)
+        print(f"   ✅ demo@paylo.ro / demo123 ({len(txs)} tranzacții)")
+    else:
+        print("⚠️  demo@paylo.ro already exists. Skipping.")
 
-    print("🌱 Seeding Paylo demo data...")
+    # ── demo_good — economisitor disciplinat ──────────────────────────────
+    if not db.query(User).filter(User.email == "demo_good@paylo.ro").first():
+        print("🌱 Seeding demo_good...")
+        u = User(
+            email="demo_good@paylo.ro",
+            hashed_password=get_password_hash("demo123"),
+            full_name="Andrei Popa",
+            monthly_budget=3500.0,
+            savings_goal=700.0,
+            financial_values="siguranta financiara, familie, investitii",
+            stress_triggers="cheltuieli neasteptate, datorii",
+            main_goal="save_more",
+            strict_level=5,
+            fomo_score=12,
+            fomo_type="minimal",
+        )
+        db.add(u)
+        db.commit()
+        db.refresh(u)
+        txs = _build_transactions(db, u.id, MONTHS_GOOD, FIXED_GOOD, EXTRAS_GOOD)
+        create_mood_logs(db, u.id, MONTHS_GOOD, MOOD_PROFILES_GOOD)
+        create_wellbeing_scores(db, u.id, txs, monthly_budget=3500.0,
+                                months_cfg=MONTHS_GOOD, mood_profiles_cfg=MOOD_PROFILES_GOOD)
+        streak = HabitStreak(user_id=u.id, current_streak=42, longest_streak=55,
+                             last_check_date=datetime.now(timezone.utc) - timedelta(hours=2),
+                             total_days_on_budget=160)
+        db.add(streak)
+        db.commit()
+        print(f"   ✅ demo_good@paylo.ro / demo123 ({len(txs)} tranzacții)")
+    else:
+        print("⚠️  demo_good@paylo.ro already exists. Skipping.")
 
-    # Create demo user
-    user = User(
-        email="demo@paylo.ro",
-        hashed_password=get_password_hash("demo123"),
-        full_name="Alex Popescu",
-        monthly_budget=4500.0,
-        savings_goal=800.0,
-        financial_values="familie, calatorii, siguranta financiara",
-        stress_triggers="oboseala, deadline-uri la munca, certuri",
-        main_goal="fond urgenta",
-        strict_level=3,
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    print(f"   ✅ User: {user.email}")
+    # ── demo_bad — cheltuitor impulsiv ────────────────────────────────────
+    if not db.query(User).filter(User.email == "demo_bad@paylo.ro").first():
+        print("🌱 Seeding demo_bad...")
+        u = User(
+            email="demo_bad@paylo.ro",
+            hashed_password=get_password_hash("demo123"),
+            full_name="Maria Ionescu",
+            monthly_budget=4000.0,
+            savings_goal=200.0,
+            financial_values="experienta, distractie, cumparaturi",
+            stress_triggers="plictiseala, stres la munca, reclame online",
+            main_goal="control_impulse",
+            strict_level=1,
+            fomo_score=88,
+            fomo_type="intense",
+        )
+        db.add(u)
+        db.commit()
+        db.refresh(u)
+        txs = _build_transactions(db, u.id, MONTHS_BAD, FIXED_BAD, EXTRAS_BAD)
+        create_mood_logs(db, u.id, MONTHS_BAD, MOOD_PROFILES_BAD)
+        create_wellbeing_scores(db, u.id, txs, monthly_budget=4000.0,
+                                months_cfg=MONTHS_BAD, mood_profiles_cfg=MOOD_PROFILES_BAD)
+        streak = HabitStreak(user_id=u.id, current_streak=1, longest_streak=4,
+                             last_check_date=datetime.now(timezone.utc) - timedelta(hours=36),
+                             total_days_on_budget=12)
+        db.add(streak)
+        db.commit()
+        create_purchase_moods(db, u.id, txs)
+        print(f"   ✅ demo_bad@paylo.ro / demo123 ({len(txs)} tranzacții)")
+    else:
+        print("⚠️  demo_bad@paylo.ro already exists. Skipping.")
 
-    # Generate data
-    txs = create_transactions(db, user.id)
-    print(f"   ✅ Transactions: {len(txs)}")
-
-    create_pending_transactions(db, user.id)
-    print("   ✅ Pending transactions (24h Enforcer demo)")
-
-    create_mood_logs(db, user.id)
-    print("   ✅ Mood logs")
-
-    create_wellbeing_scores(db, user.id, txs)
-    print("   ✅ Wellbeing scores")
-
-    create_budget_categories(db, user.id)
-    print("   ✅ Budget categories")
-
-    create_habit_streak(db, user.id)
-    print("   ✅ Habit streaks")
-
-    create_purchase_moods(db, user.id, txs)
-    print("   ✅ Purchase mood logs (cu follow-up-uri demo)")
+    # ── demo_neutral — cheltuitor mediu ───────────────────────────────────
+    if not db.query(User).filter(User.email == "demo_neutral@paylo.ro").first():
+        print("🌱 Seeding demo_neutral...")
+        u = User(
+            email="demo_neutral@paylo.ro",
+            hashed_password=get_password_hash("demo123"),
+            full_name="Ion Constantin",
+            monthly_budget=4000.0,
+            savings_goal=400.0,
+            financial_values="stabilitate, experienta, familie",
+            stress_triggers="facturi neasteptate, comparatii sociale",
+            main_goal="track_spending",
+            strict_level=3,
+            fomo_score=45,
+            fomo_type="moderate",
+        )
+        db.add(u)
+        db.commit()
+        db.refresh(u)
+        txs = _build_transactions(db, u.id, MONTHS_NEUTRAL, FIXED_NEUTRAL, EXTRAS_NEUTRAL)
+        create_mood_logs(db, u.id, MONTHS_NEUTRAL, MOOD_PROFILES_NEUTRAL)
+        create_wellbeing_scores(db, u.id, txs, monthly_budget=4000.0,
+                                months_cfg=MONTHS_NEUTRAL, mood_profiles_cfg=MOOD_PROFILES_NEUTRAL)
+        streak = HabitStreak(user_id=u.id, current_streak=8, longest_streak=14,
+                             last_check_date=datetime.now(timezone.utc) - timedelta(hours=20),
+                             total_days_on_budget=65)
+        db.add(streak)
+        db.commit()
+        print(f"   ✅ demo_neutral@paylo.ro / demo123 ({len(txs)} tranzacții)")
+    else:
+        print("⚠️  demo_neutral@paylo.ro already exists. Skipping.")
 
     db.close()
-    print("\n🎉 Seed complete! Login: demo@paylo.ro / demo123")
+    print("\n🎉 Seed complete!")
+    print("   demo@paylo.ro       / demo123  — profil mix")
+    print("   demo_good@paylo.ro  / demo123  — economisitor disciplinat ✅")
+    print("   demo_bad@paylo.ro   / demo123  — cheltuitor impulsiv ❌")
+    print("   demo_neutral@paylo.ro / demo123 — cheltuitor mediu ⚖️")
 
 
 if __name__ == "__main__":

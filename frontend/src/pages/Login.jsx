@@ -4,6 +4,33 @@ import { useAuth } from '../context/AuthContext'
 import { Eye, EyeOff } from 'lucide-react'
 import robotImg from '../assets/paylo-logo.png'
 
+const DEMO_PROFILES = [
+  {
+    email: 'demo_good@paylo.ro',
+    label: 'Andrei — Economisitor',
+    desc: 'disciplinat, sub buget',
+    emoji: '✅',
+    color: 'from-emerald-50 to-green-50 border-emerald-200 text-emerald-700',
+    badge: 'bg-emerald-100 text-emerald-700',
+  },
+  {
+    email: 'demo_neutral@paylo.ro',
+    label: 'Ion — Echilibrat',
+    desc: 'uneori devieri mici',
+    emoji: '⚖️',
+    color: 'from-blue-50 to-indigo-50 border-blue-200 text-blue-700',
+    badge: 'bg-blue-100 text-blue-700',
+  },
+  {
+    email: 'demo_bad@paylo.ro',
+    label: 'Maria — Impulsivă',
+    desc: 'mult peste buget',
+    emoji: '🚨',
+    color: 'from-red-50 to-orange-50 border-red-200 text-red-700',
+    badge: 'bg-red-100 text-red-700',
+  },
+]
+
 export default function Login() {
   const { login } = useAuth()
   const [email, setEmail] = useState('')
@@ -11,6 +38,7 @@ export default function Login() {
   const [showPw, setShowPw] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [demoLoading, setDemoLoading] = useState(null)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -25,6 +53,18 @@ export default function Login() {
     }
   }
 
+  const quickLogin = async (demoEmail) => {
+    setError('')
+    setDemoLoading(demoEmail)
+    try {
+      await login(demoEmail, 'demo123')
+    } catch (err) {
+      setError('Nu s-a putut conecta la contul demo')
+    } finally {
+      setDemoLoading(null)
+    }
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #FFF7F0 0%, #F0F4F8 60%, #EEF2FF 100%)' }}>
       <div className="w-full max-w-md animate-fade-up">
@@ -35,6 +75,36 @@ export default function Login() {
             <span className="text-primary">Pay</span><span className="text-slate-800">lo</span>
           </h1>
           <p className="text-dim mt-2 text-sm">Financial Wellbeing Companion</p>
+        </div>
+
+        {/* Demo quick-login */}
+        <div className="mb-5 space-y-2">
+          <p className="text-center text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Conturi demo — intră instant</p>
+          {DEMO_PROFILES.map((p) => (
+            <button
+              key={p.email}
+              onClick={() => quickLogin(p.email)}
+              disabled={!!demoLoading}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl border bg-gradient-to-r ${p.color} transition-all hover:shadow-md disabled:opacity-60`}
+            >
+              <span className="text-xl shrink-0">{p.emoji}</span>
+              <div className="flex-1 text-left">
+                <p className="text-sm font-bold leading-none">{p.label}</p>
+                <p className="text-xs opacity-75 mt-0.5">{p.desc}</p>
+              </div>
+              {demoLoading === p.email ? (
+                <div className="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin shrink-0" />
+              ) : (
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${p.badge}`}>Quick login</span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3 mb-5">
+          <div className="flex-1 h-px bg-slate-200" />
+          <span className="text-xs text-slate-400 font-medium">sau cu email</span>
+          <div className="flex-1 h-px bg-slate-200" />
         </div>
 
         {/* Form */}
@@ -95,10 +165,6 @@ export default function Login() {
             </Link>
           </p>
         </form>
-
-        <p className="text-center text-xs text-dim mt-6">
-          Demo: demo@paylo.ro / demo123
-        </p>
       </div>
     </div>
   )

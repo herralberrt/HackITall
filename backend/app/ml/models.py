@@ -174,18 +174,63 @@ def _extract_profile_features(transactions: list[dict]) -> np.ndarray:
 
 
 def get_spending_personality(transactions: list[dict]) -> dict:
-    """Returns the spending personality profile using K-Means clustering."""
+    """Returns the spending personality profile using rule-based weighted scoring."""
     if len(transactions) < 5:
         return {**PERSONALITY_PROFILES[3], "cluster": 3, "confidence": "low"}
 
-    features = _extract_profile_features(transactions).reshape(1, -1)
-    scaled = _scaler.transform(features)
-    cluster = int(_kmeans.predict(scaled)[0])
+    df = pd.DataFrame(transactions)
+    total = df["amount"].sum() or 1.0
 
-    # Distance to centroid as confidence proxy
-    distances = _kmeans.transform(scaled)[0]
-    min_dist = distances[cluster]
-    confidence = "high" if min_dist < 1.5 else "medium" if min_dist < 3.0 else "low"
+    def pct(cat: str) -> float:
+        return df[df["category"] == cat]["amount"].sum() / total
+
+    food_pct = pct("food")
+    entertainment_pct = pct("entertainment")
+    shopping_pct = pct("shopping")
+    utilities_pct = pct("utilities")
+    savings_pct = pct("savings")
+
+    avg_tx = df["amount"].mean()
+    avg_norm = min(avg_tx / 2000.0, 1.0)
+
+    if "is_planned" in df.columns:
+        mask_unplanned = df["is_planned"] == False
+        unplanned_count_pct = mask_unplanned.sum() / len(df)
+        unplanned_amount_pct = df.loc[mask_unplanned, "amount"].sum() / total
+    else:
+        unplanned_count_pct = 0.3
+        unplanned_amount_pct = 0.3
+
+    mood_map = {"terrible": 1, "bad": 2, "neutral": 3, "good": 4, "great": 5}
+    if "mood" in df.columns and df["mood"].notna().sum() > 2:
+        df["mood_val"] = df["mood"].map(mood_map).fillna(3)
+        bad_df = df[df["mood_val"] <= 2]
+        bad_mood_spend = bad_df["amount"].mean() if len(bad_df) > 0 else avg_tx
+        mood_stress = min(bad_mood_spend / avg_tx, 2.0) if avg_tx > 0 else 1.0
+    else:
+        mood_stress = 0.5
+
+    scores = [0.0] * 5
+
+    # 0: Comfort Seeker — food + entertainment driven, mood-triggered spending
+    scores[0] = food_pct * 3.0 + entertainment_pct * 2.5 + max(0.0, mood_stress - 0.5) * 1.5
+
+    # 1: Weekend Warrior — entertainment heavy, high unplanned count, higher avg tx
+    scores[1] = entertainment_pct * 3.5 + unplanned_count_pct * 1.5 + avg_norm * 0.8
+
+    # 2: Impulse Buyer — shopping dominant + high unplanned spend fraction
+    scores[2] = shopping_pct * 4.5 + unplanned_amount_pct * 3.5
+
+    # 3: Practical Planner — savings present + very planned spending
+    scores[3] = savings_pct * 5.0 + max(0.0, 0.3 - unplanned_count_pct) * 6.0 + (utilities_pct + food_pct) * 1.0
+
+    # 4: Tech & Lifestyle — utilities subscriptions, moderate-high avg tx
+    scores[4] = utilities_pct * 3.5 + entertainment_pct * 2.0 + avg_norm * 2.0
+
+    cluster = int(np.argmax(scores))
+    sorted_scores = sorted(scores, reverse=True)
+    gap = sorted_scores[0] - sorted_scores[1]
+    confidence = "high" if gap > 0.8 else "medium" if gap > 0.3 else "low"
 
     return {**PERSONALITY_PROFILES[cluster], "cluster": cluster, "confidence": confidence}
 
