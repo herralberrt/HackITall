@@ -255,7 +255,7 @@ def forecast_spending(monthly_totals: list[float], months_ahead: int = 6) -> lis
     if len(monthly_totals) < 3:
         avg = np.mean(monthly_totals) if monthly_totals else 2000.0
         return [
-            {"month": i + 1, "projected_spending": round(avg * (1 + np.random.normal(0, 0.04)), 2)}
+            {"month": i + 1, "projected_spending": round(avg, 2)}
             for i in range(months_ahead)
         ]
 
@@ -269,8 +269,7 @@ def forecast_spending(monthly_totals: list[float], months_ahead: int = 6) -> lis
     for i in range(months_ahead):
         x_pred = np.array([[len(monthly_totals) + i]])
         pred = float(model.predict(x_pred)[0])
-        # Add slight noise to make chart interesting
-        pred = max(0, pred * (1 + np.random.normal(0, 0.03)))
+        pred = max(0, pred)
         results.append({"month": i + 1, "projected_spending": round(pred, 2)})
 
     return results
@@ -400,7 +399,7 @@ def simulate_future(
     running_savings = 0.0
 
     for i, base in enumerate(base_values):
-        spending = max(0, base * (1 + np.random.normal(0, 0.03)))
+        spending = max(0, base)
         saved = max(0, monthly_budget - spending)
         running_savings += saved
         results.append({
