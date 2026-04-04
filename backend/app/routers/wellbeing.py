@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.models import Transaction, MoodType, WellbeingScore, HabitStreak, MoodLog, User
 from app.services.auth_service import get_current_user
-from app.ml.analyzer import compute_wellbeing_score, detect_spending_triggers
+from app.ml.models import compute_wellbeing_score, detect_spending_triggers
 
 router = APIRouter()
 

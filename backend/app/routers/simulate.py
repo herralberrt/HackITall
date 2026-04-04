@@ -6,7 +6,7 @@ from typing import Optional
 from app.database import get_db
 from app.models.models import Transaction, User, WellbeingScore, HabitStreak
 from app.services.auth_service import get_current_user
-from app.ml.analyzer import simulate_future
+from app.ml.models import simulate_future
 
 router = APIRouter()
 
@@ -42,12 +42,20 @@ def run_simulation(
     else:
         monthly_avg = current_user.monthly_budget * 0.85
 
+    # Build historical monthly totals for LinearRegression
+    monthly_totals_map: dict[tuple, float] = {}
+    for t in transactions:
+        key = (t.date.year, t.date.month)
+        monthly_totals_map[key] = monthly_totals_map.get(key, 0) + t.amount
+    historical_totals = [monthly_totals_map[k] for k in sorted(monthly_totals_map.keys())]
+
     results = simulate_future(
         monthly_avg=monthly_avg + req.extra_income,
         monthly_budget=current_user.monthly_budget,
         savings_goal=current_user.savings_goal,
         months=req.months,
         reduction_pct=req.reduction_pct,
+        historical_totals=historical_totals,
     )
 
     total_savings = results[-1]["cumulative_savings"] if results else 0
