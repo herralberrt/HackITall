@@ -15,6 +15,7 @@ class SimulateRequest(BaseModel):
     months: int = 6
     reduction_pct: float = 0.0
     extra_income: float = 0.0
+    extra_expenses: float = 0.0
 
 
 @router.post("/")
@@ -51,11 +52,13 @@ def run_simulation(
     historical_totals = [monthly_totals_map[k] for k in sorted(monthly_totals_map.keys())]
 
     results = simulate_future(
-        monthly_avg=monthly_avg + req.extra_income,
+        monthly_avg=monthly_avg,
         monthly_budget=current_user.monthly_budget,
         savings_goal=current_user.savings_goal,
         months=req.months,
         reduction_pct=req.reduction_pct,
+        extra_expenses=req.extra_expenses,
+        extra_income=req.extra_income,
         historical_totals=historical_totals,
     )
 

@@ -10,6 +10,7 @@ export default function Simulate() {
   const [months, setMonths] = useState(6)
   const [reduction, setReduction] = useState(0)
   const [extraIncome, setExtraIncome] = useState(0)
+  const [extraExpenses, setExtraExpenses] = useState(0)
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [compared, setCompared] = useState(null)
@@ -19,14 +20,14 @@ export default function Simulate() {
     setLoading(true)
     try {
       const { data } = await api.post('/simulate/', {
-        months, reduction_pct: reduction, extra_income: extraIncome,
+        months, reduction_pct: reduction, extra_income: extraIncome, extra_expenses: extraExpenses,
       })
       setResult(data)
 
       // Also run baseline for comparison
-      if (reduction > 0 || extraIncome > 0) {
+      if (reduction > 0 || extraIncome > 0 || extraExpenses > 0) {
         const { data: baseline } = await api.post('/simulate/', {
-          months, reduction_pct: 0, extra_income: 0,
+          months, reduction_pct: 0, extra_income: 0, extra_expenses: 0,
         })
         setCompared(baseline)
       } else {
@@ -44,8 +45,8 @@ export default function Simulate() {
   })) || []
 
   return (
-    <div className="space-y-6">
-      <div className="animate-fade-up">
+    <div className="space-y-10">
+      <div className="animate-fade-up text-center">
         <h1 className="text-2xl font-bold text-slate-800">Simulări financiare</h1>
         <p className="text-dim mt-1">Ce se întâmplă dacă...?</p>
       </div>
@@ -99,6 +100,26 @@ export default function Simulate() {
 
           <div>
             <div className="flex justify-between text-sm mb-4">
+              <span className="text-dim">Cheltuieli extra lunare</span>
+            </div>
+            <div className="relative pt-1">
+              {dragging === 'expenses' && (
+                <div className="absolute -top-5 text-xs font-bold text-red-500 px-1.5 py-0.5 bg-red-50 rounded-md border border-red-200 -translate-x-1/2 pointer-events-none"
+                  style={{ left: `calc(${(extraExpenses/3000)*100}% + (8px - ${(extraExpenses/3000)*100}*.16px))` }}>
+                  {extraExpenses} RON
+                </div>
+              )}
+              <input type="range" min={0} max={3000} step={100} value={extraExpenses}
+                onChange={e => setExtraExpenses(+e.target.value)}
+                onMouseDown={() => setDragging('expenses')} onMouseUp={() => setDragging(null)}
+                onTouchStart={() => setDragging('expenses')} onTouchEnd={() => setDragging(null)}
+                className="w-full h-2 rounded-full appearance-none cursor-pointer"
+                style={{ background: `linear-gradient(to right, #EF4444 ${(extraExpenses/3000)*100}%, #E2E8F0 ${(extraExpenses/3000)*100}%)`, accentColor: '#EF4444' }} />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-sm mb-4">
               <span className="text-dim">Venit extra lunar</span>
             </div>
             <div className="relative pt-1">
@@ -131,6 +152,7 @@ export default function Simulate() {
       {/* Results */}
       {result && (
         <>
+          <div className="h-12" />
           {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="glass-card animate-fade-up" style={{ animationDelay: '200ms' }}>
@@ -168,6 +190,7 @@ export default function Simulate() {
             </div>
           </div>
 
+          <div className="h-12" />
           {/* Chart */}
           <div className="glass-card animate-fade-up" style={{ animationDelay: '500ms' }}>
             <h3 className="text-sm font-semibold text-slate-700 mb-4">Proiecție economii cumulate</h3>
@@ -199,6 +222,7 @@ export default function Simulate() {
             </ResponsiveContainer>
           </div>
 
+          <div className="h-12" />
           {/* Summary text */}
           <div className="glass-card animate-fade-up border-orange-200 bg-orange-50" style={{ animationDelay: '600ms' }}>
             <p className="text-slate-800 font-medium">📊 {result.summary}</p>

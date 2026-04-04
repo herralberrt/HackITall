@@ -427,6 +427,8 @@ def simulate_future(
     savings_goal: float,
     months: int = 6,
     reduction_pct: float = 0.0,
+    extra_expenses: float = 0.0,
+    extra_income: float = 0.0,
     historical_totals: list[float] = None,
 ) -> list[dict]:
     adjusted = monthly_avg * (1 - reduction_pct / 100)
@@ -440,19 +442,23 @@ def simulate_future(
     else:
         base_values = [adjusted] * months
 
+    # Apply extra expenses and extra income on top of forecast
+    effective_budget = monthly_budget + extra_income
+    base_values = [v + extra_expenses for v in base_values]
+
     results = []
     running_savings = 0.0
 
     for i, base in enumerate(base_values):
         spending = max(0, base)
-        saved = max(0, monthly_budget - spending)
+        saved = max(0, effective_budget - spending)
         running_savings += saved
         results.append({
             "month": i + 1,
             "projected_spending": round(spending, 2),
             "projected_savings": round(saved, 2),
             "cumulative_savings": round(running_savings, 2),
-            "on_budget": spending <= monthly_budget,
+            "on_budget": spending <= effective_budget,
         })
 
     return results
