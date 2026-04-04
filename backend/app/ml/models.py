@@ -345,11 +345,11 @@ def compute_wellbeing_score(
 
     if savings_goal > 0:
         savings_ratio = min(actual_savings / savings_goal, 1.0)
-        savings_score = 30.0 * savings_ratio
+        savings_score = 20.0 * savings_ratio
     else:
-        savings_score = 15.0
+        savings_score = 10.0
 
-    streak_score = min(current_streak * 1.5, 15.0)
+    streak_score = min(current_streak * 0.5, 25.0)
     mood_score = (mood_avg - 1) / 4 * 15.0 if mood_avg > 0 else 7.5
     total = budget_score + savings_score + streak_score + mood_score
 

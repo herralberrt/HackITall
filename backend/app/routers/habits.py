@@ -57,7 +57,7 @@ def update_streak(user: User, db: Session) -> tuple[HabitStreak, str | None]:
         Transaction.date <= datetime(today.year, today.month, today.day, 23, 59, 59),
     ).all()
 
-    today_spent = sum(t.amount for t in monthly_txs if t.date.date() == today)
+    today_spent = sum(t.amount for t in monthly_txs if t.date.date() == today and not t.is_planned)
     daily_budget = user.monthly_budget / 30
     on_budget_today = today_spent <= daily_budget * 1.2
 
@@ -66,9 +66,12 @@ def update_streak(user: User, db: Session) -> tuple[HabitStreak, str | None]:
     if last_date != today:
         if on_budget_today:
             if last_date and (today - last_date).days == 1:
+                # Zi consecutivă — incrementează
                 streak.current_streak += 1
-            else:
+            elif not last_date:
+                # Prima zi ever
                 streak.current_streak = 1
+            # Dacă gap > 1 zi dar user e în buget, păstrăm streak-ul actual
             streak.total_days_on_budget += 1
         else:
             # Streak FAIL — generează mesaj Coach
@@ -77,7 +80,7 @@ def update_streak(user: User, db: Session) -> tuple[HabitStreak, str | None]:
                 coach_message = _generate_streak_fail_message(user, lost_streak)
             streak.current_streak = 0
 
-        streak.last_check_date = datetime.now(timezone.utc)
+        streak.last_check_date = datetime.now()
         streak.longest_streak = max(streak.longest_streak, streak.current_streak)
         db.commit()
 

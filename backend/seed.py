@@ -499,7 +499,7 @@ def create_habit_streak(db, user_id):
         user_id=user_id,
         current_streak=14,
         longest_streak=21,
-        last_check_date=datetime.now(timezone.utc) - timedelta(hours=8),
+        last_check_date=datetime.now(),
         total_days_on_budget=89,
     )
     db.add(streak)
@@ -641,8 +641,13 @@ def seed():
         if u and db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0:
             create_recurring_payments(db, u.id, RECURRING_DEFAULT)
             print("   ✅ demo: recurring payments added")
-        else:
-            print("⚠️  demo@paylo.ro already exists. Skipping.")
+        if u:
+            s = db.query(HabitStreak).filter(HabitStreak.user_id == u.id).first()
+            if s:
+                s.current_streak = 14; s.longest_streak = 21; s.total_days_on_budget = 89
+                s.last_check_date = datetime.now(timezone.utc)
+                db.commit()
+        print("⚠️  demo@paylo.ro already exists. Streak refreshed.")
 
     # ── demo_good — economisitor disciplinat ──────────────────────────────
     if not db.query(User).filter(User.email == "demo_good@paylo.ro").first():
@@ -670,7 +675,7 @@ def seed():
         create_budget_categories(db, u.id, BUDGET_LIMITS_GOOD)
         create_recurring_payments(db, u.id, RECURRING_GOOD)
         streak = HabitStreak(user_id=u.id, current_streak=42, longest_streak=55,
-                             last_check_date=datetime.now(timezone.utc) - timedelta(hours=2),
+                             last_check_date=datetime.now(),
                              total_days_on_budget=160)
         db.add(streak)
         db.commit()
@@ -685,8 +690,13 @@ def seed():
         if needs_recurring:
             create_recurring_payments(db, u.id, RECURRING_GOOD)
             print("   ✅ demo_good: recurring payments added")
+        s = db.query(HabitStreak).filter(HabitStreak.user_id == u.id).first()
+        if s:
+            s.current_streak = 42; s.longest_streak = 55; s.total_days_on_budget = 160
+            s.last_check_date = datetime.now(timezone.utc)
+            db.commit()
         if not needs_budget and not needs_recurring:
-            print("⚠️  demo_good@paylo.ro already exists. Skipping.")
+            print("⚠️  demo_good@paylo.ro already exists. Streak refreshed.")
 
     # ── demo_bad — cheltuitor impulsiv ────────────────────────────────────
     if not db.query(User).filter(User.email == "demo_bad@paylo.ro").first():
@@ -714,7 +724,7 @@ def seed():
         create_budget_categories(db, u.id, BUDGET_LIMITS_BAD)
         create_recurring_payments(db, u.id, RECURRING_BAD)
         streak = HabitStreak(user_id=u.id, current_streak=1, longest_streak=4,
-                             last_check_date=datetime.now(timezone.utc) - timedelta(hours=36),
+                             last_check_date=datetime.now(),
                              total_days_on_budget=12)
         db.add(streak)
         db.commit()
@@ -730,8 +740,13 @@ def seed():
         if needs_recurring:
             create_recurring_payments(db, u.id, RECURRING_BAD)
             print("   ✅ demo_bad: recurring payments added")
+        s = db.query(HabitStreak).filter(HabitStreak.user_id == u.id).first()
+        if s:
+            s.current_streak = 1; s.longest_streak = 4; s.total_days_on_budget = 12
+            s.last_check_date = datetime.now(timezone.utc)
+            db.commit()
         if not needs_budget and not needs_recurring:
-            print("⚠️  demo_bad@paylo.ro already exists. Skipping.")
+            print("⚠️  demo_bad@paylo.ro already exists. Streak refreshed.")
 
     # ── demo_neutral — cheltuitor mediu ───────────────────────────────────
     if not db.query(User).filter(User.email == "demo_neutral@paylo.ro").first():
@@ -759,7 +774,7 @@ def seed():
         create_budget_categories(db, u.id, BUDGET_LIMITS_NEUTRAL)
         create_recurring_payments(db, u.id, RECURRING_NEUTRAL)
         streak = HabitStreak(user_id=u.id, current_streak=8, longest_streak=14,
-                             last_check_date=datetime.now(timezone.utc) - timedelta(hours=20),
+                             last_check_date=datetime.now(),
                              total_days_on_budget=65)
         db.add(streak)
         db.commit()
@@ -774,8 +789,13 @@ def seed():
         if needs_recurring:
             create_recurring_payments(db, u.id, RECURRING_NEUTRAL)
             print("   ✅ demo_neutral: recurring payments added")
+        s = db.query(HabitStreak).filter(HabitStreak.user_id == u.id).first()
+        if s:
+            s.current_streak = 8; s.longest_streak = 14; s.total_days_on_budget = 65
+            s.last_check_date = datetime.now(timezone.utc)
+            db.commit()
         if not needs_budget and not needs_recurring:
-            print("⚠️  demo_neutral@paylo.ro already exists. Skipping.")
+            print("⚠️  demo_neutral@paylo.ro already exists. Streak refreshed.")
 
     db.close()
     print("\n🎉 Seed complete!")

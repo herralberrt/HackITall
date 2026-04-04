@@ -55,15 +55,15 @@ def compute_wellbeing_score(
     else:
         budget_score = 20.0
 
-    # Savings progress (0-30 pts)
+    # Savings progress (0-20 pts)
     if savings_goal > 0:
         savings_ratio = min(actual_savings / savings_goal, 1.0)
-        savings_score = 30.0 * savings_ratio
+        savings_score = 20.0 * savings_ratio
     else:
-        savings_score = 15.0
+        savings_score = 10.0
 
-    # Streak bonus (0-15 pts)
-    streak_score = min(current_streak * 1.5, 15.0)
+    # Streak bonus (0-25 pts) — cap at 50 days
+    streak_score = min(current_streak * 0.5, 25.0)
 
     # Mood factor (0-15 pts)  — mood_avg from 1 (terrible) to 5 (great)
     mood_score = (mood_avg - 1) / 4 * 15.0 if mood_avg > 0 else 7.5

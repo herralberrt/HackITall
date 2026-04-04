@@ -95,44 +95,37 @@ export default function Home() {
   }, [refreshCounter])
 
   const loadData = async () => {
-    try {
-      const [wb, st, sm, hi, tr, pd, tx, all, wi] = await Promise.all([
-        api.get('/wellbeing/score'),
-        api.get('/habits/'),
-        api.get('/transactions/summary'),
-        api.get('/wellbeing/history'),
-        api.get('/wellbeing/triggers'),
-        api.get('/transactions/pending'),
-        api.get('/transactions/?limit=5'),
-        api.get('/transactions/?limit=60'),
-        api.get('/world-events/insights'),
-      ])
-      setWellbeing(wb.data)
-      setStreak(st.data)
-      setSummary(sm.data)
-      setHistory(hi.data)
-      setTriggers(tr.data)
-      setPending(pd.data)
-      setTransactions(tx.data)
-      setAllTx(all.data)
-      setWorldInsights(wi.data)
-      setCustomEvents(wi.data.custom_events || [])
-    } catch (err) {
-      console.error('Failed to load dashboard:', err)
-    } finally {
-      setLoading(false)
-    }
+    const safe = async (fn, fallback) => { try { return (await fn()).data } catch { return fallback } }
+
+    const [wb, st, sm, hi, tr, pd, tx, all, wi] = await Promise.all([
+      safe(() => api.get('/wellbeing/score'), null),
+      safe(() => api.get('/habits/'), null),
+      safe(() => api.get('/transactions/summary'), null),
+      safe(() => api.get('/wellbeing/history'), []),
+      safe(() => api.get('/wellbeing/triggers'), []),
+      safe(() => api.get('/transactions/pending'), []),
+      safe(() => api.get('/transactions/?limit=5'), []),
+      safe(() => api.get('/transactions/?limit=60'), []),
+      safe(() => api.get('/world-events/insights'), null),
+    ])
+    setWellbeing(wb)
+    setStreak(st)
+    setSummary(sm)
+    setHistory(hi)
+    setTriggers(tr)
+    setPending(pd)
+    setTransactions(tx)
+    setAllTx(all)
+    if (wi) { setWorldInsights(wi); setCustomEvents(wi.custom_events || []) }
+    setLoading(false)
+
     // ML insights — non-blocking
-    try {
-      const [mlP, mlF] = await Promise.all([
-        api.get('/ml/personality'),
-        api.get('/ml/forecast?months_ahead=4'),
-      ])
-      setPersonality(mlP.data)
-      setForecast(mlF.data)
-    } catch (err) {
-      console.error('ML insights failed:', err)
-    }
+    const [mlP, mlF] = await Promise.all([
+      safe(() => api.get('/ml/personality'), null),
+      safe(() => api.get('/ml/forecast?months_ahead=4'), null),
+    ])
+    if (mlP) setPersonality(mlP)
+    if (mlF) setForecast(mlF)
   }
 
   const handlePending = async (id, confirm) => {
