@@ -5,7 +5,7 @@ from openai import OpenAI
 from datetime import datetime
 
 from app.database import get_db
-from app.models.models import Transaction, User, WellbeingScore, HabitStreak
+from app.models.models import Transaction, User, WellbeingScore, HabitStreak, PurchaseMood, PurchaseMoodType
 from app.services.auth_service import get_current_user
 from app.config import settings
 
@@ -22,6 +22,26 @@ def build_system_prompt(user: User, summary: dict, streak: int, wellbeing_score:
     triggers_ctx = f"\nTriggerele de stres cunoscute: {user.stress_triggers}." if user.stress_triggers else ""
     goal_ctx = f"\nObiectivul principal: {user.main_goal}." if user.main_goal else ""
     tax_rate = {1: 5, 2: 10, 3: 15, 4: 20, 5: 25}.get(user.strict_level, 15)
+    fomo_ctx = ""
+    if user.fomo_type:
+        fomo_labels = {"rational": "Cumpărător Rațional", "moderate": "FOMO Moderat", "intense": "FOMO Intens"}
+        fomo_ctx = f"\nProfil FOMO: {fomo_labels.get(user.fomo_type, user.fomo_type)} (scor {user.fomo_score}/10) — {'decizii independente, rareori influențat social' if user.fomo_type == 'rational' else 'uneori influențat de oferte și presiune socială' if user.fomo_type == 'moderate' else 'puternic influențat de presiunea socială și frica de a rata'}"
+
+
+def build_regret_context(db, user_id: int) -> str:
+    from sqlalchemy.orm import Session
+    completed = db.query(PurchaseMood).filter(
+        PurchaseMood.user_id == user_id,
+        PurchaseMood.mood_at_followup != None,
+    ).all()
+    if not completed:
+        return ""
+    regret = [pm for pm in completed if pm.mood_at_followup in (PurchaseMoodType.disappointed, PurchaseMoodType.very_disappointed)]
+    regret_rate = round(len(regret) / len(completed) * 100)
+    total_regret_amount = sum(pm.transaction_amount for pm in regret)
+    if regret_rate > 30:
+        return f"\nPattern regret: {regret_rate}% din achizițiile urmărite au generat regret la 2 luni ({total_regret_amount:.0f} RON). Utiliz. tinde să regrete cumpărăturile impulsive."
+    return f"\nPattern regret: doar {regret_rate}% regret — cumpărător conștient."
 
     return f"""Ești **Paylo Coach**, asistentul financiar personal al aplicației Paylo — un AI empatic care ajută oamenii să înțeleagă relația lor emoțională cu banii.
 
@@ -33,7 +53,7 @@ Profilul utilizatorului {user.full_name.split()[0]}:
 - Streak curent (zile în buget): {streak} zile
 - Wellbeing Score: {wellbeing_score}/100
 - Nivel strictness ales: {user.strict_level}/5 (taxa impuls: {tax_rate}%)
-- Cheltuieli pe categorii: {summary.get('by_category', {})}{values_ctx}{triggers_ctx}{goal_ctx}
+- Cheltuieli pe categorii: {summary.get('by_category', {})}{values_ctx}{triggers_ctx}{goal_ctx}{fomo_ctx}{{regret_ctx}}
 
 Statistici motivaționale Paylo:
 - 71% din oameni sunt stresați din cauza banilor
@@ -48,6 +68,8 @@ Reguli:
 5. Fii empatic — stresul financiar afectează wellbeing-ul emoțional, nu judeca
 6. Conectează deciziile financiare cu valorile declarate ale utilizatorului
 7. Dacă streakul e mare (>7), felicită-l; dacă e 0, încurajează-l să înceapă de azi
+8. Dacă profilul FOMO e 'intense', atenționează subtil când o achiziție pare influențată social (FOMO, oferte limitate, influenceri)
+9. Dacă există un pattern de regret ridicat, recomandă regula de 48h înainte de orice achiziție neplanificată
 
 Ton: ca un prieten bun care se pricepe la bani, nu ca un bancher.
 """
@@ -87,6 +109,8 @@ def chat_with_coach(
     wellbeing_score = last_score.score if last_score else 50.0
 
     system_prompt = build_system_prompt(current_user, summary, streak, wellbeing_score)
+    regret_ctx = build_regret_context(db, current_user.id)
+    system_prompt = system_prompt.replace("{regret_ctx}", regret_ctx)
 
     response = client.chat.completions.create(
         model="gpt-4o-mini",

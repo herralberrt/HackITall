@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine, Base
-from app.routers import auth, transactions, budget, wellbeing, coach, habits, simulate, ml_insights
+from app.routers import auth, transactions, budget, wellbeing, coach, habits, simulate, ml_insights, fomo, mood_followup
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,6 +24,8 @@ app.include_router(coach.router, prefix="/api/coach", tags=["coach"])
 app.include_router(habits.router, prefix="/api/habits", tags=["habits"])
 app.include_router(simulate.router, prefix="/api/simulate", tags=["simulate"])
 app.include_router(ml_insights.router, prefix="/api/ml", tags=["ml"])
+app.include_router(fomo.router, prefix="/api/fomo", tags=["fomo"])
+app.include_router(mood_followup.router, prefix="/api/mood-followup", tags=["mood-followup"])
 
 
 @app.get("/api/health")

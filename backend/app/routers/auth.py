@@ -37,6 +37,8 @@ class UserOut(BaseModel):
     stress_triggers: Optional[str] = None
     main_goal: Optional[str] = None
     strict_level: int = 3
+    fomo_score: Optional[int] = None
+    fomo_type: Optional[str] = None
 
     class Config:
         from_attributes = True

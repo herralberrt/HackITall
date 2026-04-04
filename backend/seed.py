@@ -8,6 +8,7 @@ from app.database import engine, Base, SessionLocal
 from app.models.models import (
     User, Transaction, BudgetCategory, HabitStreak,
     MoodLog, WellbeingScore, CategoryType, MoodType,
+    PurchaseMood, PurchaseMoodType,
 )
 from app.services.auth_service import get_password_hash
 from app.ml.analyzer import compute_wellbeing_score
@@ -323,6 +324,52 @@ def create_habit_streak(db, user_id):
     db.commit()
 
 
+def create_purchase_moods(db, user_id, transactions):
+    """Seed purchase mood logs — imediat după cumpărare + follow-up la 2 luni (demo)."""
+    # Alege tranzacții > 100 RON neplanificate pentru demo
+    big_unplanned = [
+        t for t in transactions
+        if t.amount > 100 and not t.is_planned and not t.is_pending
+    ][:8]  # max 8 pentru demo
+
+    PURCHASE_MOOD_DEMO = [
+        # (mood_at_purchase, mood_at_followup | None)
+        (PurchaseMoodType.happy, PurchaseMoodType.very_disappointed),      # regret clasic
+        (PurchaseMoodType.very_happy, PurchaseMoodType.disappointed),       # regret
+        (PurchaseMoodType.satisfied, PurchaseMoodType.satisfied),           # ok
+        (PurchaseMoodType.happy, PurchaseMoodType.happy),                   # bun
+        (PurchaseMoodType.satisfied, None),                                 # fără follow-up încă
+        (PurchaseMoodType.happy, None),                                     # pending follow-up
+        (PurchaseMoodType.very_happy, PurchaseMoodType.very_happy),        # excelent
+        (PurchaseMoodType.disappointed, PurchaseMoodType.very_disappointed), # rău de la început
+    ]
+
+    now = datetime.now(timezone.utc)
+    for i, tx in enumerate(big_unplanned):
+        mood_purchase, mood_followup = PURCHASE_MOOD_DEMO[i % len(PURCHASE_MOOD_DEMO)]
+        purchased_at = tx.date if tx.date.tzinfo else tx.date.replace(tzinfo=timezone.utc)
+        followup_due = purchased_at + timedelta(days=60)
+
+        # Dacă follow-up-ul e în trecut și avem valoare demo → marchează ca completat
+        followup_completed_at = None
+        if mood_followup and followup_due <= now:
+            followup_completed_at = followup_due + timedelta(days=random.randint(0, 5))
+
+        pm = PurchaseMood(
+            user_id=user_id,
+            transaction_id=tx.id,
+            transaction_description=tx.description,
+            transaction_amount=tx.amount,
+            mood_at_purchase=mood_purchase,
+            purchased_at=purchased_at,
+            followup_due_at=followup_due,
+            mood_at_followup=mood_followup if followup_completed_at else None,
+            followup_completed_at=followup_completed_at,
+        )
+        db.add(pm)
+    db.commit()
+
+
 def seed():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
@@ -371,6 +418,9 @@ def seed():
 
     create_habit_streak(db, user.id)
     print("   ✅ Habit streaks")
+
+    create_purchase_moods(db, user.id, txs)
+    print("   ✅ Purchase mood logs (cu follow-up-uri demo)")
 
     db.close()
     print("\n🎉 Seed complete! Login: demo@paylo.ro / demo123")

@@ -3,6 +3,14 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 import enum
 
+
+class PurchaseMoodType(str, enum.Enum):
+    very_happy = "very_happy"       # Foarte Fericit
+    happy = "happy"                 # Fericit
+    satisfied = "satisfied"         # Satisfăcut
+    disappointed = "disappointed"   # Dezamăgit
+    very_disappointed = "very_disappointed"  # Foarte Dezamăgit
+
 from app.database import Base
 
 
@@ -41,6 +49,9 @@ class User(Base):
     main_goal = Column(String, nullable=True)             # ex: "economisire", "reducere datorii", "fond urgenta"
     # Progressive impulse tax (1=5%, 2=10%, 3=15%, 4=20%, 5=25%)
     strict_level = Column(Integer, default=3)
+    # FOMO analysis
+    fomo_score = Column(Integer, nullable=True)           # 0-10
+    fomo_type = Column(String, nullable=True)             # "rational", "moderate", "intense"
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     transactions = relationship("Transaction", back_populates="owner")
@@ -48,6 +59,7 @@ class User(Base):
     habit_streaks = relationship("HabitStreak", back_populates="owner")
     mood_logs = relationship("MoodLog", back_populates="owner")
     wellbeing_scores = relationship("WellbeingScore", back_populates="owner")
+    purchase_moods = relationship("PurchaseMood", back_populates="owner")
 
 
 class Transaction(Base):
@@ -121,3 +133,23 @@ class WellbeingScore(Base):
     date = Column(DateTime(timezone=True), server_default=func.now())
 
     owner = relationship("User", back_populates="wellbeing_scores")
+
+
+class PurchaseMood(Base):
+    __tablename__ = "purchase_moods"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    transaction_id = Column(Integer, ForeignKey("transactions.id"), nullable=False)
+    transaction_description = Column(String, nullable=False)
+    transaction_amount = Column(Float, nullable=False)
+    # Mood imediat după cumpărare
+    mood_at_purchase = Column(Enum(PurchaseMoodType), nullable=False)
+    purchased_at = Column(DateTime(timezone=True), server_default=func.now())
+    # Mood follow-up la 2 luni
+    mood_at_followup = Column(Enum(PurchaseMoodType), nullable=True)
+    followup_due_at = Column(DateTime(timezone=True), nullable=False)
+    followup_completed_at = Column(DateTime(timezone=True), nullable=True)
+
+    owner = relationship("User", back_populates="purchase_moods")
+    transaction = relationship("Transaction")
