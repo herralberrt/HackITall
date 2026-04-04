@@ -423,8 +423,15 @@ export default function Home() {
                   <span className="text-lg shrink-0 mt-0.5">
                     {tip.impact === 'negative' ? '📉' : tip.impact === 'positive' ? '📈' : '📊'}
                   </span>
-                  <div>
-                    <p className="text-xs font-bold text-slate-700 mb-0.5">{tip.event_title}</p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2 mb-0.5">
+                      <p className="text-xs font-bold text-slate-700">{tip.event_title}</p>
+                      {tip.relevance_reason && (
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500 whitespace-nowrap shrink-0">
+                          {tip.relevance_reason}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-sm text-slate-600">{tip.tip}</p>
                   </div>
                 </div>

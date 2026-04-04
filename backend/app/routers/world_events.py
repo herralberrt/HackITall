@@ -138,21 +138,102 @@ async def _fetch_from_newsapi() -> list:
 
 
 def _get_personalized_tips(events: list, user: User, spending_categories: list) -> list:
-    """Generează sfaturi personalizate pe baza știrilor + profilul userului."""
-    tips = []
+    """Scorează și filtrează știrile după profilul și cheltuielile reale ale userului."""
+
+    # Mapare: categoria cheltuielii → categorii de știri relevante
+    CAT_RELEVANCE = {
+        "food":          ["inflatie", "retail", "global"],
+        "rent":          ["imobiliare", "bnr", "inflatie", "taxe"],
+        "transport":     ["energie", "global", "taxe"],
+        "entertainment": ["retail", "inflatie"],
+        "health":        ["taxe", "salarii", "inflatie"],
+        "shopping":      ["retail", "inflatie", "valuta", "crypto"],
+        "utilities":     ["energie", "bnr", "inflatie"],
+        "savings":       ["bnr", "bursa", "crypto", "inflatie", "valuta"],
+        "other":         ["global", "inflatie"],
+    }
+
+    # Corelații suplimentare după profil
+    goal_relevance = {
+        "save_more":       ["bnr", "bursa", "inflatie"],
+        "control_impulse": ["retail", "crypto"],
+        "reduce_stress":   ["inflatie", "bnr", "taxe"],
+        "track_spending":  ["inflatie", "retail", "energie"],
+    }
+    fomo_extra = ["retail", "crypto", "bursa"] if user.fomo_type == "intense" else []
+    values_extra = []
+    if user.financial_values:
+        vals = user.financial_values.split(",")
+        if "securitate" in vals: values_extra += ["bnr", "inflatie"]
+        if "libertate" in vals:  values_extra += ["valuta", "crypto"]
+        if "experiențe" in vals: values_extra += ["retail", "valuta"]
+
+    # Construiește setul de categorii relevante pentru acest user
+    relevant_cats = set()
+    for sc in spending_categories:
+        relevant_cats.update(CAT_RELEVANCE.get(sc, []))
+    if user.main_goal:
+        relevant_cats.update(goal_relevance.get(user.main_goal, []))
+    relevant_cats.update(fomo_extra)
+    relevant_cats.update(values_extra)
+    # Știrile globale sunt mereu relevante
+    relevant_cats.add("global")
+
+    scored = []
     for ev in events:
-        tip = {"event_title": ev["title"], "impact": ev["impact"], "tip": ev["financial_tip"]}
+        cat = ev.get("category", "global")
+        score = 3 if cat in relevant_cats else 0
+        # Boost: știri negative cu impact direct
+        if ev.get("impact") == "negative" and cat in relevant_cats:
+            score += 2
+        # Boost FOMO alert
+        if cat == "retail" and user.fomo_type == "intense":
+            score += 3
 
-        # Personalizare după cheltuielile userului
-        if ev["category"] == "energie" and "utilities" in spending_categories:
-            tip["tip"] += f" Tu cheltuiești deja pe utilități — mărește limita de buget pentru această categorie."
-        if ev["category"] == "retail" and user.fomo_type == "intense":
-            tip["tip"] = "⚠️ FOMO Alert: " + tip["tip"]
-        if ev["category"] == "inflatie" and user.main_goal and "urgenta" in user.main_goal.lower():
-            tip["tip"] += " Fondul de urgență devine și mai important în perioadele cu inflație ridicată."
+        tip_text = ev["financial_tip"]
 
-        tips.append(tip)
-    return tips
+        # Mesaje personalizate contextuale
+        if cat == "energie" and "utilities" in spending_categories:
+            tip_text += " Tu cheltuiești deja pe utilități — mărește bugetul pentru această categorie."
+        if cat == "retail" and user.fomo_type == "intense":
+            tip_text = "⚠️ FOMO Alert: " + tip_text
+        if cat == "inflatie" and user.main_goal == "save_more":
+            tip_text += " Cu inflația în mișcare, economiile în depozit cu dobândă fixă te protejează."
+        if cat == "bnr" and "savings" in spending_categories:
+            tip_text += " Dobânzile BNR afectează direct randamentul depozitelor tale."
+
+        # Motivul relevanței
+        reason = None
+        for sc in spending_categories:
+            if cat in CAT_RELEVANCE.get(sc, []):
+                from app.models.models import CategoryType
+                labels = {
+                    "food": "Mâncare", "rent": "Chirie", "transport": "Transport",
+                    "entertainment": "Divertisment", "health": "Sănătate",
+                    "shopping": "Cumpărături", "utilities": "Utilități", "savings": "Economii",
+                }
+                reason = f"Relevant pentru cheltuielile tale de {labels.get(sc, sc)}"
+                break
+        if not reason and cat in fomo_extra:
+            reason = "Relevant pentru profilul tău FOMO"
+        if not reason and score > 0:
+            reason = "Relevant pentru obiectivul tău financiar"
+
+        scored.append({
+            "event_title": ev["title"],
+            "impact": ev["impact"],
+            "tip": tip_text,
+            "relevance_reason": reason,
+            "score": score,
+            "category": cat,
+        })
+
+    # Sortează descrescător după scor, returnează top 5 relevante (scor > 0 primele)
+    scored.sort(key=lambda x: x["score"], reverse=True)
+    top = [s for s in scored if s["score"] > 0][:5]
+    if len(top) < 3:
+        top = scored[:5]
+    return top
 
 
 @router.get("/")
