@@ -3,11 +3,12 @@ import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
 import {
   Flame, TrendingDown, TrendingUp, Wallet, AlertTriangle,
-  Clock, Check, X as XIcon, Zap, ShieldCheck
+  Clock, Check, X as XIcon, Zap, ShieldCheck, Brain
 } from 'lucide-react'
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
-  AreaChart, Area, XAxis, YAxis, CartesianGrid
+  AreaChart, Area, XAxis, YAxis, CartesianGrid,
+  ScatterChart, Scatter, ZAxis, Legend
 } from 'recharts'
 
 const CAT_COLORS = {
@@ -22,6 +23,15 @@ const CAT_LABELS = {
   utilities: 'Utilități', savings: 'Economii', other: 'Altele',
 }
 
+const TOOLTIP_STYLE = {
+  background: '#FFFFFF',
+  border: '1px solid #E2E8F0',
+  borderRadius: 12,
+  color: '#0F172A',
+  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+  fontSize: 12,
+}
+
 function WellbeingGauge({ score, color }) {
   const R = 72, C = 2 * Math.PI * R
   const offset = C * (1 - Math.min(score, 100) / 100)
@@ -29,7 +39,7 @@ function WellbeingGauge({ score, color }) {
   return (
     <div className="relative w-44 h-44 mx-auto">
       <svg viewBox="0 0 160 160" className="w-full h-full -rotate-90">
-        <circle cx="80" cy="80" r={R} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="10" />
+        <circle cx="80" cy="80" r={R} fill="none" stroke="#E2E8F0" strokeWidth="10" />
         <circle
           cx="80" cy="80" r={R} fill="none" stroke={color} strokeWidth="10"
           strokeDasharray={C} strokeDashoffset={offset} strokeLinecap="round"
@@ -37,7 +47,7 @@ function WellbeingGauge({ score, color }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-4xl font-bold text-white">{Math.round(score)}</span>
+        <span className="text-4xl font-bold text-slate-800">{Math.round(score)}</span>
         <span className="text-xs text-dim mt-1">/ 100</span>
       </div>
     </div>
@@ -48,13 +58,13 @@ function StatCard({ icon: Icon, label, value, sub, color, delay = 0 }) {
   return (
     <div className="glass-card animate-fade-up" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-start justify-between mb-3">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center`} style={{ background: `${color}20` }}>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}18` }}>
           <Icon size={20} style={{ color }} />
         </div>
       </div>
-      <p className="text-2xl font-bold text-white">{value}</p>
+      <p className="text-2xl font-bold text-slate-800">{value}</p>
       <p className="text-sm text-dim mt-1">{label}</p>
-      {sub && <p className="text-xs mt-2" style={{ color }}>{sub}</p>}
+      {sub && <p className="text-xs mt-2 font-medium" style={{ color }}>{sub}</p>}
     </div>
   )
 }
@@ -68,6 +78,7 @@ export default function Home() {
   const [triggers, setTriggers] = useState([])
   const [pending, setPending] = useState([])
   const [transactions, setTransactions] = useState([])
+  const [allTx, setAllTx] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -76,7 +87,7 @@ export default function Home() {
 
   const loadData = async () => {
     try {
-      const [wb, st, sm, hi, tr, pd, tx] = await Promise.all([
+      const [wb, st, sm, hi, tr, pd, tx, all] = await Promise.all([
         api.get('/wellbeing/score'),
         api.get('/habits/'),
         api.get('/transactions/summary'),
@@ -84,6 +95,7 @@ export default function Home() {
         api.get('/wellbeing/triggers'),
         api.get('/transactions/pending'),
         api.get('/transactions/?limit=5'),
+        api.get('/transactions/?limit=60'),
       ])
       setWellbeing(wb.data)
       setStreak(st.data)
@@ -92,6 +104,7 @@ export default function Home() {
       setTriggers(tr.data)
       setPending(pd.data)
       setTransactions(tx.data)
+      setAllTx(all.data)
     } catch (err) {
       console.error('Failed to load dashboard:', err)
     } finally {
@@ -125,11 +138,21 @@ export default function Home() {
 
   const budgetPct = summary ? Math.round((summary.total_spent / summary.monthly_budget) * 100) : 0
 
+  // Scatter data: each transaction as a point (dayOfMonth, amount, category)
+  const scatterByCat = {}
+  allTx.forEach(tx => {
+    const cat = tx.category || 'other'
+    if (!scatterByCat[cat]) scatterByCat[cat] = []
+    const d = new Date(tx.date)
+    scatterByCat[cat].push({ x: d.getDate(), y: Math.round(tx.amount), z: 1, desc: tx.description })
+  })
+  const topCats = Object.entries(scatterByCat).sort((a, b) => b[1].length - a[1].length).slice(0, 5)
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="animate-fade-up">
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-bold text-slate-800">
           Bine ai revenit, {user?.full_name?.split(' ')[0] || 'Alex'}! 👋
         </h1>
         <p className="text-dim mt-1">
@@ -139,28 +162,28 @@ export default function Home() {
 
       {/* Pending Transactions (24h Enforcer) */}
       {pending.length > 0 && (
-        <div className="glass-card animate-fade-up border-warning/30" style={{ animationDelay: '50ms' }}>
+        <div className="glass-card animate-fade-up border-amber-200 bg-amber-50" style={{ animationDelay: '50ms' }}>
           <div className="flex items-center gap-2 mb-4">
             <Clock size={20} className="text-warning" />
-            <h3 className="font-semibold text-warning">24h Enforcer — Cheltuieli în așteptare</h3>
+            <h3 className="font-semibold text-amber-800">24h Enforcer — Cheltuieli în așteptare</h3>
           </div>
-          <p className="text-sm text-dim mb-4">
+          <p className="text-sm text-amber-700 mb-4">
             Aceste cheltuieli au fost amânate 24h. Încă le vrei?
           </p>
           <div className="space-y-3">
             {pending.map(tx => (
-              <div key={tx.id} className="flex items-center justify-between bg-surface-hover/50 rounded-xl px-4 py-3">
+              <div key={tx.id} className="flex items-center justify-between bg-white rounded-xl px-4 py-3 border border-amber-100">
                 <div>
-                  <p className="font-medium text-white">{tx.description}</p>
+                  <p className="font-medium text-slate-800">{tx.description}</p>
                   <p className="text-sm text-dim">{tx.amount} RON · {CAT_LABELS[tx.category] || tx.category}</p>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={() => handlePending(tx.id, true)}
-                    className="p-2 bg-success/10 text-success rounded-lg hover:bg-success/20 transition-all" title="Confirmă">
+                    className="p-2 bg-emerald-50 text-success rounded-lg hover:bg-emerald-100 transition-all border border-emerald-200" title="Confirmă">
                     <Check size={18} />
                   </button>
                   <button onClick={() => handlePending(tx.id, false)}
-                    className="p-2 bg-danger/10 text-danger rounded-lg hover:bg-danger/20 transition-all" title="Renunță">
+                    className="p-2 bg-red-50 text-danger rounded-lg hover:bg-red-100 transition-all border border-red-200" title="Renunță">
                     <XIcon size={18} />
                   </button>
                 </div>
@@ -174,13 +197,13 @@ export default function Home() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Wellbeing Score */}
         <div className="glass-card animate-fade-up" style={{ animationDelay: '100ms' }}>
-          <h3 className="text-sm font-medium text-dim mb-4 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
             <ShieldCheck size={16} className="text-primary" /> Wellbeing Score
           </h3>
           {wellbeing && (
             <>
               <WellbeingGauge score={wellbeing.score} color={wellbeing.color} />
-              <p className="text-center text-sm font-medium mt-3" style={{ color: wellbeing.color }}>
+              <p className="text-center text-sm font-semibold mt-3" style={{ color: wellbeing.color }}>
                 {wellbeing.level.charAt(0).toUpperCase() + wellbeing.level.slice(1)}
               </p>
               <div className="mt-4 space-y-2">
@@ -192,12 +215,12 @@ export default function Home() {
                 ].map(b => (
                   <div key={b.label} className="flex items-center gap-3 text-xs">
                     <span className="w-16 text-dim">{b.label}</span>
-                    <div className="flex-1 h-1.5 bg-surface-hover rounded-full overflow-hidden">
+                    <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
                       <div className="h-full rounded-full transition-all duration-1000" style={{
                         width: `${(b.val / b.max) * 100}%`, background: b.color
                       }} />
                     </div>
-                    <span className="w-8 text-right text-dim">{Math.round(b.val)}</span>
+                    <span className="w-8 text-right text-slate-600 font-medium">{Math.round(b.val)}</span>
                   </div>
                 ))}
               </div>
@@ -210,7 +233,7 @@ export default function Home() {
           icon={Flame}
           label="Streak curent"
           value={`${streak?.current_streak || 0} zile`}
-          sub={streak?.next_milestone ? `🎯 Următorul milestone: ${streak.next_milestone} zile` : '🏆 Streak maxim atins!'}
+          sub={streak?.next_milestone ? `🎯 Următor milestone: ${streak.next_milestone} zile` : '🏆 Streak maxim atins!'}
           color="#FF6B00"
           delay={200}
         />
@@ -218,19 +241,19 @@ export default function Home() {
         {/* Budget Remaining */}
         <div className="glass-card animate-fade-up" style={{ animationDelay: '300ms' }}>
           <div className="flex items-start justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#3B82F620]">
-              <Wallet size={20} className="text-blue-400" />
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-50">
+              <Wallet size={20} className="text-blue-500" />
             </div>
-            <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${
-              budgetPct <= 70 ? 'bg-success/10 text-success' :
-              budgetPct <= 100 ? 'bg-warning/10 text-warning' : 'bg-danger/10 text-danger'
+            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+              budgetPct <= 70 ? 'bg-emerald-50 text-emerald-700' :
+              budgetPct <= 100 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-red-700'
             }`}>
               {budgetPct}% utilizat
             </span>
           </div>
-          <p className="text-2xl font-bold text-white">{summary?.remaining?.toLocaleString('ro-RO')} RON</p>
+          <p className="text-2xl font-bold text-slate-800">{summary?.remaining?.toLocaleString('ro-RO')} RON</p>
           <p className="text-sm text-dim mt-1">Buget rămas luna aceasta</p>
-          <div className="mt-4 h-2 bg-surface-hover rounded-full overflow-hidden">
+          <div className="mt-4 h-2 bg-slate-100 rounded-full overflow-hidden">
             <div className="h-full rounded-full transition-all duration-1000" style={{
               width: `${Math.min(budgetPct, 100)}%`,
               background: budgetPct <= 70 ? '#10B981' : budgetPct <= 100 ? '#F59E0B' : '#EF4444'
@@ -241,7 +264,7 @@ export default function Home() {
             <span>{summary?.monthly_budget?.toLocaleString('ro-RO')} buget</span>
           </div>
           {summary?.total_bundled_savings > 0 && (
-            <p className="text-xs text-success mt-3 flex items-center gap-1">
+            <p className="text-xs text-success mt-3 flex items-center gap-1 font-medium">
               <Zap size={12} /> {summary.total_bundled_savings} RON economisiți prin Temptation Bundling
             </p>
           )}
@@ -252,7 +275,7 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Category Pie */}
         <div className="glass-card animate-fade-up" style={{ animationDelay: '400ms' }}>
-          <h3 className="text-sm font-medium text-dim mb-4">Cheltuieli pe categorii</h3>
+          <h3 className="text-sm font-semibold text-slate-700 mb-4">Cheltuieli pe categorii</h3>
           {pieData.length > 0 ? (
             <div className="flex items-center gap-4">
               <div className="w-48 h-48">
@@ -262,10 +285,7 @@ export default function Home() {
                       dataKey="value" paddingAngle={2} stroke="none">
                       {pieData.map((d, i) => <Cell key={i} fill={d.color} />)}
                     </Pie>
-                    <Tooltip
-                      contentStyle={{ background: '#1C2030', border: '1px solid #1E2231', borderRadius: 12, color: '#F1F3F5' }}
-                      formatter={(val) => [`${val} RON`, '']}
-                    />
+                    <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(val) => [`${val} RON`, '']} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -274,7 +294,7 @@ export default function Home() {
                   <div key={d.name} className="flex items-center gap-2 text-xs">
                     <div className="w-2.5 h-2.5 rounded-full" style={{ background: d.color }} />
                     <span className="text-dim flex-1">{d.name}</span>
-                    <span className="font-medium text-white">{d.value} RON</span>
+                    <span className="font-semibold text-slate-700">{d.value} RON</span>
                   </div>
                 ))}
               </div>
@@ -286,22 +306,20 @@ export default function Home() {
 
         {/* Score History */}
         <div className="glass-card animate-fade-up" style={{ animationDelay: '500ms' }}>
-          <h3 className="text-sm font-medium text-dim mb-4">Evoluția Wellbeing Score</h3>
+          <h3 className="text-sm font-semibold text-slate-700 mb-4">Evoluția Wellbeing Score</h3>
           {history.length > 0 ? (
             <ResponsiveContainer width="100%" height={200}>
               <AreaChart data={history}>
                 <defs>
                   <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#FF6B00" stopOpacity={0.3} />
+                    <stop offset="5%" stopColor="#FF6B00" stopOpacity={0.2} />
                     <stop offset="95%" stopColor="#FF6B00" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E2231" />
-                <XAxis dataKey="date" tick={{ fill: '#6C7080', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} tick={{ fill: '#6C7080', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  contentStyle={{ background: '#1C2030', border: '1px solid #1E2231', borderRadius: 12, color: '#F1F3F5' }}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                <XAxis dataKey="date" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, 100]} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
                 <Area type="monotone" dataKey="score" stroke="#FF6B00" strokeWidth={2}
                   fill="url(#scoreGrad)" dot={{ fill: '#FF6B00', strokeWidth: 0, r: 3 }} />
               </AreaChart>
@@ -312,17 +330,48 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Scatter Chart — Spending patterns */}
+      {topCats.length > 0 && (
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '550ms' }}>
+          <h3 className="text-sm font-semibold text-slate-700 mb-1 flex items-center gap-2">
+            <Brain size={16} className="text-violet-500" /> Pattern cheltuieli — Zi vs. Sumă
+          </h3>
+          <p className="text-xs text-dim mb-4">Fiecare punct = o tranzacție. Identifică zilele cu cheltuieli mari.</p>
+          <ResponsiveContainer width="100%" height={260}>
+            <ScatterChart>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+              <XAxis type="number" dataKey="x" name="Ziua lunii" domain={[1, 31]}
+                tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false}
+                label={{ value: 'Ziua lunii', fill: '#94A3B8', fontSize: 11, dy: 16 }} />
+              <YAxis type="number" dataKey="y" name="Sumă"
+                tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <ZAxis range={[40, 40]} />
+              <Tooltip
+                contentStyle={TOOLTIP_STYLE}
+                cursor={{ strokeDasharray: '3 3', stroke: '#E2E8F0' }}
+                formatter={(val, name) => [name === 'Sumă' ? `${val} RON` : val, name]}
+              />
+              <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+              {topCats.map(([cat, data]) => (
+                <Scatter key={cat} name={CAT_LABELS[cat] || cat} data={data}
+                  fill={CAT_COLORS[cat] || '#6C7080'} fillOpacity={0.75} />
+              ))}
+            </ScatterChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
       {/* Triggers */}
       {triggers.length > 0 && (
         <div className="glass-card animate-fade-up" style={{ animationDelay: '600ms' }}>
-          <h3 className="text-sm font-medium text-dim mb-4 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
             <AlertTriangle size={16} className="text-warning" /> Spending Insights
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {triggers.map((t, i) => (
-              <div key={i} className="bg-surface-hover/50 rounded-xl px-4 py-3 border border-edge">
-                <p className="text-sm text-white">{t.message}</p>
-                <p className="text-xs text-dim mt-1">
+              <div key={i} className="bg-amber-50 rounded-xl px-4 py-3 border border-amber-100">
+                <p className="text-sm text-slate-700 font-medium">{t.message}</p>
+                <p className="text-xs text-amber-600 mt-1">
                   {t.type === 'weekday_trigger' ? '📅 Pattern zilnic' :
                    t.type === 'unplanned_high' ? '⚡ Cheltuieli impulsive' :
                    t.type === 'mood_spending' ? '😔 Corelație emoțională' : '💡 Insight'}
@@ -335,27 +384,27 @@ export default function Home() {
 
       {/* Recent Transactions */}
       <div className="glass-card animate-fade-up" style={{ animationDelay: '700ms' }}>
-        <h3 className="text-sm font-medium text-dim mb-4">Tranzacții recente</h3>
-        <div className="space-y-2">
+        <h3 className="text-sm font-semibold text-slate-700 mb-4">Tranzacții recente</h3>
+        <div className="space-y-1">
           {transactions.map(tx => (
-            <div key={tx.id} className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-surface-hover/50 transition-colors">
+            <div key={tx.id} className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-slate-50 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center text-xs"
-                  style={{ background: `${CAT_COLORS[tx.category] || '#6C7080'}20`, color: CAT_COLORS[tx.category] || '#6C7080' }}>
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold"
+                  style={{ background: `${CAT_COLORS[tx.category] || '#6C7080'}18`, color: CAT_COLORS[tx.category] || '#6C7080' }}>
                   {(CAT_LABELS[tx.category] || '?')[0]}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-white">{tx.description}</p>
+                  <p className="text-sm font-medium text-slate-800">{tx.description}</p>
                   <p className="text-xs text-dim">
                     {new Date(tx.date).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })}
-                    {!tx.is_planned && <span className="ml-2 text-warning">● impulsivă</span>}
+                    {!tx.is_planned && <span className="ml-2 text-amber-500 font-medium">● impulsivă</span>}
                   </p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold text-white">-{tx.amount} RON</p>
+                <p className="text-sm font-bold text-slate-800">-{tx.amount} RON</p>
                 {tx.bundled_savings > 0 && (
-                  <p className="text-xs text-success">+{tx.bundled_savings} economii</p>
+                  <p className="text-xs text-success font-medium">+{tx.bundled_savings} economii</p>
                 )}
               </div>
             </div>
@@ -365,3 +414,4 @@ export default function Home() {
     </div>
   )
 }
+

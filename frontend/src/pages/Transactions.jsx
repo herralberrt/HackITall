@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react'
 import api from '../services/api'
-import { Plus, Filter, X, ArrowUpDown } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
+import {
+  ScatterChart, Scatter, XAxis, YAxis, ZAxis, CartesianGrid,
+  Tooltip, Legend, ResponsiveContainer
+} from 'recharts'
 
 const CAT_COLORS = {
   food: '#FF6B00', rent: '#8B5CF6', transport: '#3B82F6',
@@ -19,6 +23,12 @@ const MOODS = [
   { value: 'bad', emoji: '😟', label: 'Rău' },
   { value: 'terrible', emoji: '😫', label: 'Groaznic' },
 ]
+
+const TOOLTIP_STYLE = {
+  background: '#FFFFFF', border: '1px solid #E2E8F0',
+  borderRadius: 12, color: '#0F172A',
+  boxShadow: '0 4px 12px rgba(0,0,0,0.1)', fontSize: 12,
+}
 
 export default function Transactions() {
   const [transactions, setTransactions] = useState([])
@@ -47,10 +57,8 @@ export default function Transactions() {
     setSubmitting(true)
     try {
       const { data } = await api.post('/transactions/', {
-        ...form,
-        amount: parseFloat(form.amount),
-        category: form.category || null,
-        mood: form.mood || null,
+        ...form, amount: parseFloat(form.amount),
+        category: form.category || null, mood: form.mood || null,
       })
       setFeedback(data)
       setShowForm(false)
@@ -60,9 +68,17 @@ export default function Transactions() {
     finally { setSubmitting(false) }
   }
 
-  const filtered = filterCat
-    ? transactions.filter(t => t.category === filterCat)
-    : transactions
+  const filtered = filterCat ? transactions.filter(t => t.category === filterCat) : transactions
+
+  // Build scatter data by category
+  const scatterByCat = {}
+  transactions.forEach(tx => {
+    const cat = tx.category || 'other'
+    if (!scatterByCat[cat]) scatterByCat[cat] = []
+    const d = new Date(tx.date)
+    scatterByCat[cat].push({ x: d.getDate(), y: Math.round(tx.amount), z: 1 })
+  })
+  const topCats = Object.entries(scatterByCat).sort((a, b) => b[1].length - a[1].length).slice(0, 5)
 
   if (loading) {
     return <div className="flex items-center justify-center h-96">
@@ -74,39 +90,64 @@ export default function Transactions() {
     <div className="space-y-6">
       <div className="flex items-center justify-between animate-fade-up">
         <div>
-          <h1 className="text-2xl font-bold text-white">Tranzacții</h1>
+          <h1 className="text-2xl font-bold text-slate-800">Tranzacții</h1>
           <p className="text-dim mt-1">{transactions.length} tranzacții înregistrate</p>
         </div>
         <button onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover text-white font-medium rounded-xl transition-all text-sm">
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg text-sm">
           <Plus size={18} /> Adaugă
         </button>
       </div>
 
       {/* Feedback */}
       {feedback && (
-        <div className={`glass-card animate-fade-up ${feedback.status === 'pending' ? 'border-warning/30' : 'border-success/30'}`}>
+        <div className={`glass-card animate-fade-up ${feedback.status === 'pending' ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50'}`}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium text-white">{feedback.message}</p>
+              <p className="font-medium text-slate-800">{feedback.message}</p>
               {feedback.bundled_savings > 0 && (
-                <p className="text-sm text-success mt-1">⚡ Temptation Bundling: +{feedback.bundled_savings} RON economisiți automat</p>
+                <p className="text-sm text-success mt-1 font-medium">⚡ Temptation Bundling: +{feedback.bundled_savings} RON economisiți automat</p>
               )}
             </div>
-            <button onClick={() => setFeedback(null)} className="text-dim hover:text-white"><X size={18} /></button>
+            <button onClick={() => setFeedback(null)} className="text-dim hover:text-slate-700"><X size={18} /></button>
           </div>
         </div>
       )}
 
+      {/* Scatter Chart */}
+      {topCats.length > 0 && (
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '100ms' }}>
+          <h3 className="text-sm font-semibold text-slate-700 mb-1">📊 Distribuția cheltuielilor — Zi vs. Sumă</h3>
+          <p className="text-xs text-dim mb-4">Fiecare punct = o tranzacție. Identifică zilele cu cheltuieli mari.</p>
+          <ResponsiveContainer width="100%" height={240}>
+            <ScatterChart>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+              <XAxis type="number" dataKey="x" name="Ziua lunii" domain={[1, 31]}
+                tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis type="number" dataKey="y" name="Sumă (RON)"
+                tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <ZAxis range={[40, 40]} />
+              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ strokeDasharray: '3 3', stroke: '#E2E8F0' }}
+                formatter={(val, name) => [name === 'Sumă (RON)' ? `${val} RON` : val, name]} />
+              <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+              {topCats.map(([cat, data]) => (
+                <Scatter key={cat} name={CAT_LABELS[cat] || cat} data={data}
+                  fill={CAT_COLORS[cat] || '#6C7080'} fillOpacity={0.75} />
+              ))}
+            </ScatterChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
       {/* Filter */}
-      <div className="flex gap-2 flex-wrap animate-fade-up" style={{ animationDelay: '100ms' }}>
+      <div className="flex gap-2 flex-wrap animate-fade-up" style={{ animationDelay: '150ms' }}>
         <button onClick={() => setFilterCat('')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${!filterCat ? 'bg-primary text-white' : 'bg-surface text-dim hover:text-white'}`}>
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${!filterCat ? 'bg-primary text-white shadow-sm' : 'bg-white text-dim hover:text-slate-700 border border-slate-200'}`}>
           Toate
         </button>
         {Object.entries(CAT_LABELS).map(([key, label]) => (
           <button key={key} onClick={() => setFilterCat(key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${filterCat === key ? 'text-white' : 'bg-surface text-dim hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${filterCat === key ? 'text-white shadow-sm border-transparent' : 'bg-white text-dim hover:text-slate-700 border-slate-200'}`}
             style={filterCat === key ? { background: CAT_COLORS[key] } : {}}>
             {label}
           </button>
@@ -117,23 +158,23 @@ export default function Transactions() {
       <div className="glass-card animate-fade-up" style={{ animationDelay: '200ms' }}>
         <div className="space-y-1">
           {filtered.map(tx => (
-            <div key={tx.id} className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-surface-hover/50 transition-colors group">
+            <div key={tx.id} className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-slate-50 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-medium"
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold"
                   style={{ background: `${CAT_COLORS[tx.category] || '#6C7080'}15`, color: CAT_COLORS[tx.category] || '#6C7080' }}>
                   {(CAT_LABELS[tx.category] || '?')[0]}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-white">{tx.description}</p>
+                  <p className="text-sm font-semibold text-slate-800">{tx.description}</p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-xs text-dim">
                       {new Date(tx.date).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-surface-hover text-dim">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
                       {CAT_LABELS[tx.category] || tx.category}
                     </span>
                     {!tx.is_planned && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-warning/10 text-warning">impulsivă</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 font-medium border border-amber-100">impulsivă</span>
                     )}
                     {tx.mood && (
                       <span className="text-xs">{MOODS.find(m => m.value === tx.mood)?.emoji}</span>
@@ -142,9 +183,9 @@ export default function Transactions() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold text-white">-{tx.amount.toFixed(2)} RON</p>
+                <p className="text-sm font-bold text-slate-800">-{tx.amount.toFixed(2)} RON</p>
                 {tx.bundled_savings > 0 && (
-                  <p className="text-xs text-success">+{tx.bundled_savings} auto-save</p>
+                  <p className="text-xs text-success font-medium">+{tx.bundled_savings} auto-save</p>
                 )}
               </div>
             </div>
@@ -158,30 +199,30 @@ export default function Transactions() {
       {/* Add Transaction Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <form onSubmit={submit} className="relative glass-card w-full max-w-md space-y-4 z-10 animate-fade-up">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowForm(false)} />
+          <form onSubmit={submit} className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md space-y-4 z-10 animate-fade-up p-6 border border-slate-200">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-white">Adaugă tranzacție</h3>
-              <button type="button" onClick={() => setShowForm(false)} className="text-dim hover:text-white"><X size={20} /></button>
+              <h3 className="text-lg font-bold text-slate-800">Adaugă tranzacție</h3>
+              <button type="button" onClick={() => setShowForm(false)} className="text-dim hover:text-slate-700 p-1 hover:bg-slate-100 rounded-lg transition-all"><X size={20} /></button>
             </div>
 
             <div>
-              <label className="block text-sm text-dim mb-1.5">Descriere</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Descriere</label>
               <input type="text" value={form.description} onChange={e => setForm({...form, description: e.target.value})}
                 placeholder="ex: Kaufland cumpărături" required
-                className="w-full px-4 py-3 bg-surface-hover border border-edge rounded-xl text-white placeholder:text-subtle focus:outline-none focus:border-primary transition-all" />
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-orange-100 transition-all" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm text-dim mb-1.5">Sumă (RON)</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Sumă (RON)</label>
                 <input type="number" step="0.01" value={form.amount} onChange={e => setForm({...form, amount: e.target.value})} required
-                  className="w-full px-4 py-3 bg-surface-hover border border-edge rounded-xl text-white focus:outline-none focus:border-primary transition-all" />
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-primary focus:ring-2 focus:ring-orange-100 transition-all" />
               </div>
               <div>
-                <label className="block text-sm text-dim mb-1.5">Categorie</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Categorie</label>
                 <select value={form.category} onChange={e => setForm({...form, category: e.target.value})}
-                  className="w-full px-4 py-3 bg-surface-hover border border-edge rounded-xl text-white focus:outline-none focus:border-primary transition-all appearance-none">
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-primary transition-all appearance-none">
                   <option value="">Auto-detect</option>
                   {Object.entries(CAT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
@@ -189,11 +230,11 @@ export default function Transactions() {
             </div>
 
             <div>
-              <label className="block text-sm text-dim mb-2">Cum te simți?</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">Cum te simți?</label>
               <div className="flex gap-2">
                 {MOODS.map(m => (
                   <button key={m.value} type="button" onClick={() => setForm({...form, mood: m.value})}
-                    className={`flex-1 py-2 rounded-xl text-lg transition-all ${form.mood === m.value ? 'bg-primary/20 ring-1 ring-primary' : 'bg-surface-hover hover:bg-surface-hover/80'}`}>
+                    className={`flex-1 py-2.5 rounded-xl text-lg transition-all border ${form.mood === m.value ? 'bg-orange-50 ring-2 ring-primary border-primary' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`}>
                     {m.emoji}
                   </button>
                 ))}
@@ -204,24 +245,24 @@ export default function Transactions() {
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={form.is_planned} onChange={e => setForm({...form, is_planned: e.target.checked})}
                   className="w-4 h-4 rounded accent-primary" />
-                <span className="text-sm text-dim">Cheltuială planificată</span>
+                <span className="text-sm text-slate-600">Cheltuială planificată</span>
               </label>
             </div>
 
             {!form.is_planned && parseFloat(form.amount) > 50 && (
-              <div className="bg-warning/10 border border-warning/20 rounded-xl px-4 py-3">
-                <p className="text-sm text-warning font-medium">⏳ 24h Enforcer activ</p>
-                <p className="text-xs text-dim mt-1">Cheltuielile impulsive peste 50 RON sunt amânate 24h. Vrei să forțezi?</p>
+              <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                <p className="text-sm text-amber-800 font-semibold">⏳ 24h Enforcer activ</p>
+                <p className="text-xs text-amber-700 mt-1">Cheltuielile impulsive peste 50 RON sunt amânate 24h. Vrei să forțezi?</p>
                 <label className="flex items-center gap-2 mt-2 cursor-pointer">
                   <input type="checkbox" checked={form.force_now} onChange={e => setForm({...form, force_now: e.target.checked})}
                     className="w-4 h-4 rounded accent-warning" />
-                  <span className="text-xs text-warning">Confirmă acum (fără așteptare)</span>
+                  <span className="text-xs text-amber-700 font-medium">Confirmă acum (fără așteptare)</span>
                 </label>
               </div>
             )}
 
             <button type="submit" disabled={submitting}
-              className="w-full py-3 bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl transition-all disabled:opacity-50">
+              className="w-full py-3 bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg disabled:opacity-50">
               {submitting ? 'Se adaugă...' : 'Adaugă tranzacție'}
             </button>
           </form>

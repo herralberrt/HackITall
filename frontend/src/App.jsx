@@ -8,6 +8,7 @@ import Simulate from './pages/Simulate'
 import Coach from './pages/Coach'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Fomo from './pages/Fomo'
 
 function PrivateRoute({ children }) {
   const { user } = useAuth()
@@ -26,6 +27,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+          <Route path="/fomo" element={<PrivateRoute><Fomo /></PrivateRoute>} />
           <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
             <Route index element={<Home />} />
             <Route path="transactions" element={<Transactions />} />

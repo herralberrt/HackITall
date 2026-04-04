@@ -71,7 +71,7 @@ export default function Budget() {
   return (
     <div className="space-y-6">
       <div className="animate-fade-up">
-        <h1 className="text-2xl font-bold text-white">Buget</h1>
+        <h1 className="text-2xl font-bold text-slate-800">Buget</h1>
         <p className="text-dim mt-1">
           {new Date().toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' })}
         </p>
@@ -85,7 +85,7 @@ export default function Budget() {
               <PiggyBank size={24} className="text-primary" />
             </div>
             <div>
-              <p className="text-xl font-bold text-white">{totalSpent.toLocaleString('ro-RO')} / {totalBudget.toLocaleString('ro-RO')} RON</p>
+              <p className="text-xl font-bold text-slate-800">{totalSpent.toLocaleString('ro-RO')} / {totalBudget.toLocaleString('ro-RO')} RON</p>
               <p className="text-sm text-dim">Total cheltuieli luna aceasta</p>
             </div>
           </div>
@@ -96,7 +96,7 @@ export default function Budget() {
             {totalPct}%
           </div>
         </div>
-        <div className="h-3 bg-surface-hover rounded-full overflow-hidden">
+        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
           <div className="h-full rounded-full transition-all duration-1000" style={{
             width: `${Math.min(totalPct, 100)}%`,
             background: totalPct <= 70 ? '#10B981' : totalPct <= 100 ? '#F59E0B' : '#EF4444'
@@ -106,13 +106,13 @@ export default function Budget() {
 
       {/* Chart */}
       <div className="glass-card animate-fade-up" style={{ animationDelay: '200ms' }}>
-        <h3 className="text-sm font-medium text-dim mb-4">Cheltuieli vs. Limită pe categorie</h3>
+        <h3 className="text-sm font-semibold text-slate-700 mb-4">Cheltuieli vs. Limită pe categorie</h3>
         <ResponsiveContainer width="100%" height={280}>
           <BarChart data={chartData} layout="vertical" margin={{ left: 20 }}>
-            <XAxis type="number" tick={{ fill: '#6C7080', fontSize: 11 }} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="name" tick={{ fill: '#6C7080', fontSize: 12 }} axisLine={false} tickLine={false} width={100} />
+            <XAxis type="number" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <YAxis type="category" dataKey="name" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} width={100} />
             <Tooltip
-              contentStyle={{ background: '#1C2030', border: '1px solid #1E2231', borderRadius: 12, color: '#F1F3F5' }}
+              contentStyle={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 12, color: '#0F172A', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
               formatter={(val) => [`${val} RON`, '']}
             />
             <Bar dataKey="spent" radius={[0, 6, 6, 0]} barSize={20}>
@@ -130,7 +130,7 @@ export default function Budget() {
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{CAT_ICONS[c.cat]}</span>
                 <div>
-                  <p className="font-medium text-white">{CAT_LABELS[c.cat]}</p>
+                  <p className="font-semibold text-slate-800">{CAT_LABELS[c.cat]}</p>
                   <p className="text-xs text-dim">{c.spent.toFixed(0)} / {c.limit > 0 ? `${c.limit} RON` : '—'}</p>
                 </div>
               </div>
@@ -144,7 +144,7 @@ export default function Budget() {
               )}
             </div>
             {c.limit > 0 && (
-              <div className="h-2 bg-surface-hover rounded-full overflow-hidden">
+              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div className="h-full rounded-full transition-all duration-700" style={{
                   width: `${Math.min(c.pct, 100)}%`,
                   background: CAT_COLORS[c.cat]

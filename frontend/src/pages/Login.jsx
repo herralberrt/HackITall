@@ -25,56 +25,56 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'radial-gradient(ellipse at top, #1a1520 0%, #0B0D11 70%)' }}>
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #FFF7F0 0%, #F0F4F8 60%, #EEF2FF 100%)' }}>
       <div className="w-full max-w-md animate-fade-up">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-primary mx-auto flex items-center justify-center mb-4 pulse-glow">
-            <Flame size={28} className="text-white" />
+          <div className="w-16 h-16 rounded-2xl bg-primary mx-auto flex items-center justify-center mb-4 pulse-glow shadow-lg">
+            <Flame size={30} className="text-white" />
           </div>
-          <h1 className="text-3xl font-bold">
-            <span className="text-primary">Pay</span>lo
+          <h1 className="text-4xl font-bold">
+            <span className="text-primary">Pay</span><span className="text-slate-800">lo</span>
           </h1>
-          <p className="text-dim mt-2">Financial Wellbeing Companion</p>
+          <p className="text-dim mt-2 text-sm">Financial Wellbeing Companion</p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="glass-card space-y-5">
-          <h2 className="text-xl font-semibold text-center">Bine ai revenit!</h2>
+          <h2 className="text-xl font-bold text-slate-800 text-center">Bine ai revenit! 👋</h2>
 
           {error && (
-            <div className="bg-danger/10 border border-danger/20 text-danger text-sm px-4 py-3 rounded-xl">
+            <div className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-xl">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-dim mb-2">Email</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="demo@paylo.ro"
-              className="w-full px-4 py-3 bg-surface-hover border border-edge rounded-xl text-white placeholder:text-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-orange-100 transition-all"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-dim mb-2">Parolă</label>
+            <label className="block text-sm font-medium text-slate-700 mb-2">Parolă</label>
             <div className="relative">
               <input
                 type={showPw ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-3 bg-surface-hover border border-edge rounded-xl text-white placeholder:text-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all pr-12"
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-orange-100 transition-all pr-12"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPw(!showPw)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-dim hover:text-white transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-dim hover:text-slate-700 transition-colors"
               >
                 {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -84,20 +84,20 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-3 bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Se conectează...' : 'Conectare'}
           </button>
 
           <p className="text-center text-sm text-dim">
             Nu ai cont?{' '}
-            <Link to="/register" className="text-primary hover:text-primary-hover font-medium transition-colors">
+            <Link to="/register" className="text-primary hover:text-primary-hover font-semibold transition-colors">
               Înregistrare
             </Link>
           </p>
         </form>
 
-        <p className="text-center text-xs text-subtle mt-6">
+        <p className="text-center text-xs text-dim mt-6">
           Demo: demo@paylo.ro / demo123
         </p>
       </div>

@@ -4,12 +4,12 @@
   --color-primary: #FF6B00;
   --color-primary-hover: #FF8533;
   --color-primary-glow: rgba(255, 107, 0, 0.15);
-  --color-surface: #141720;
-  --color-surface-hover: #1C2030;
-  --color-panel: #0D0F14;
-  --color-dim: #6C7080;
-  --color-subtle: #464A56;
-  --color-edge: #1E2231;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #F8FAFC;
+  --color-panel: #F1F5F9;
+  --color-dim: #64748B;
+  --color-subtle: #94A3B8;
+  --color-edge: #E2E8F0;
   --color-success: #10B981;
   --color-success-glow: rgba(16, 185, 129, 0.15);
   --color-warning: #F59E0B;
@@ -32,28 +32,29 @@
 }
 
 body {
-  background-color: #0B0D11;
-  color: #F1F3F5;
+  background-color: #F0F4F8;
+  color: #0F172A;
   min-height: 100vh;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #1E2231; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #464A56; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
 /* Glass card */
 .glass-card {
-  background: #141720;
-  border: 1px solid #1E2231;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
   border-radius: 16px;
   padding: 24px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .glass-card:hover {
-  border-color: rgba(255, 107, 0, 0.15);
-  box-shadow: 0 0 30px rgba(255, 107, 0, 0.03);
+  border-color: rgba(255, 107, 0, 0.25);
+  box-shadow: 0 4px 16px rgba(255, 107, 0, 0.08);
 }
 
 /* Gauge animation */
@@ -77,8 +78,8 @@ body {
 
 /* Pulse glow */
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.2); }
-  50% { box-shadow: 0 0 20px 4px rgba(255, 107, 0, 0.1); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.3); }
+  50% { box-shadow: 0 0 24px 6px rgba(255, 107, 0, 0.15); }
 }
 .pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
 
@@ -92,9 +93,18 @@ body {
 .chat-bubble-user {
   background: linear-gradient(135deg, #FF6B00 0%, #FF8533 100%);
   border-radius: 16px 16px 4px 16px;
+  color: #fff;
 }
 .chat-bubble-ai {
-  background: #1C2030;
-  border: 1px solid #1E2231;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
   border-radius: 16px 16px 16px 4px;
+  color: #0F172A;
 }
+
+/* Pastel badge helpers */
+.badge-pastel-orange { background: #FFF3E8; color: #C2410C; }
+.badge-pastel-blue   { background: #EFF6FF; color: #1D4ED8; }
+.badge-pastel-green  { background: #ECFDF5; color: #065F46; }
+.badge-pastel-purple { background: #F5F3FF; color: #6D28D9; }
+.badge-pastel-pink   { background: #FDF2F8; color: #9D174D; }

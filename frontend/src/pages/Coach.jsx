@@ -60,7 +60,7 @@ export default function Coach() {
     <div className="flex flex-col h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)]">
       {/* Header */}
       <div className="animate-fade-up mb-4">
-        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
           <Bot size={28} className="text-primary" /> AI Coach
         </h1>
         <p className="text-dim mt-1">Asistentul tău financiar personal — bazat pe datele tale reale</p>
@@ -76,12 +76,12 @@ export default function Coach() {
               </div>
             )}
             <div className={`max-w-[80%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
-              msg.role === 'user' ? 'chat-bubble-user text-white' : 'chat-bubble-ai text-white'
+              msg.role === 'user' ? 'chat-bubble-user text-white' : 'chat-bubble-ai text-slate-800'
             }`}>
               {msg.text}
             </div>
             {msg.role === 'user' && (
-              <div className="w-8 h-8 rounded-xl bg-surface-hover flex items-center justify-center shrink-0 mt-1">
+              <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 mt-1">
                 <User size={16} className="text-dim" />
               </div>
             )}
@@ -94,9 +94,9 @@ export default function Coach() {
               <Bot size={16} className="text-primary" />
             </div>
             <div className="chat-bubble-ai px-4 py-3 flex items-center gap-1">
-              <div className="w-2 h-2 bg-dim rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-              <div className="w-2 h-2 bg-dim rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-              <div className="w-2 h-2 bg-dim rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+              <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+              <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
             </div>
           </div>
         )}
@@ -109,7 +109,7 @@ export default function Coach() {
         <div className="flex flex-wrap gap-2 mb-4">
           {SUGGESTIONS.map((s, i) => (
             <button key={i} onClick={() => send(s)}
-              className="px-3 py-2 bg-surface border border-edge rounded-xl text-xs text-dim hover:text-white hover:border-primary/30 transition-all flex items-center gap-1.5">
+              className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-600 hover:text-primary hover:border-orange-200 hover:bg-orange-50 transition-all flex items-center gap-1.5 shadow-sm">
               <Lightbulb size={12} className="text-primary" /> {s}
             </button>
           ))}
@@ -126,13 +126,13 @@ export default function Coach() {
             onKeyDown={handleKey}
             placeholder="Întreabă orice despre finanțele tale..."
             rows={1}
-            className="flex-1 bg-transparent text-white placeholder:text-subtle text-sm resize-none focus:outline-none py-2"
+            className="flex-1 bg-transparent text-slate-800 placeholder:text-slate-400 text-sm resize-none focus:outline-none py-2"
             style={{ maxHeight: '120px' }}
           />
           <button
             onClick={() => send()}
             disabled={!input.trim() || loading}
-            className="p-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl transition-all disabled:opacity-30 disabled:cursor-not-allowed shrink-0"
+              className="p-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl transition-all disabled:opacity-30 disabled:cursor-not-allowed shrink-0 shadow-md hover:shadow-lg"
           >
             <Send size={18} />
           </button>

@@ -45,13 +45,13 @@ export default function Simulate() {
   return (
     <div className="space-y-6">
       <div className="animate-fade-up">
-        <h1 className="text-2xl font-bold text-white">Simulări financiare</h1>
+        <h1 className="text-2xl font-bold text-slate-800">Simulări financiare</h1>
         <p className="text-dim mt-1">Ce se întâmplă dacă...?</p>
       </div>
 
       {/* Controls */}
       <div className="glass-card animate-fade-up space-y-6" style={{ animationDelay: '100ms' }}>
-        <h3 className="text-sm font-medium text-dim flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
           <Sparkles size={16} className="text-primary" /> Configurează simularea
         </h3>
 
@@ -59,11 +59,11 @@ export default function Simulate() {
           <div>
             <div className="flex justify-between text-sm mb-2">
               <span className="text-dim">Perioada simulată</span>
-              <span className="font-medium text-white">{months} luni</span>
+              <span className="font-semibold text-slate-800">{months} luni</span>
             </div>
             <input type="range" min={1} max={24} value={months} onChange={e => setMonths(+e.target.value)}
               className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
-              style={{ background: `linear-gradient(to right, #FF6B00 ${(months/24)*100}%, #1E2231 ${(months/24)*100}%)` }} />
+              style={{ background: `linear-gradient(to right, #FF6B00 ${(months/24)*100}%, #E2E8F0 ${(months/24)*100}%)` }} />
           </div>
 
           <div>
@@ -73,7 +73,7 @@ export default function Simulate() {
             </div>
             <input type="range" min={0} max={50} value={reduction} onChange={e => setReduction(+e.target.value)}
               className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
-              style={{ background: `linear-gradient(to right, #FF6B00 ${(reduction/50)*100}%, #1E2231 ${(reduction/50)*100}%)` }} />
+              style={{ background: `linear-gradient(to right, #FF6B00 ${(reduction/50)*100}%, #E2E8F0 ${(reduction/50)*100}%)` }} />
           </div>
 
           <div>
@@ -83,7 +83,7 @@ export default function Simulate() {
             </div>
             <input type="range" min={0} max={3000} step={100} value={extraIncome} onChange={e => setExtraIncome(+e.target.value)}
               className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
-              style={{ background: `linear-gradient(to right, #10B981 ${(extraIncome/3000)*100}%, #1E2231 ${(extraIncome/3000)*100}%)` }} />
+              style={{ background: `linear-gradient(to right, #10B981 ${(extraIncome/3000)*100}%, #E2E8F0 ${(extraIncome/3000)*100}%)` }} />
           </div>
         </div>
 
@@ -106,7 +106,7 @@ export default function Simulate() {
               <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center mb-3">
                 <TrendingUp size={20} className="text-success" />
               </div>
-              <p className="text-2xl font-bold text-white">{result.total_projected_savings.toLocaleString('ro-RO')} RON</p>
+              <p className="text-2xl font-bold text-slate-800">{result.total_projected_savings.toLocaleString('ro-RO')} RON</p>
               <p className="text-sm text-dim mt-1">Economii totale proiectate</p>
               {compared && (
                 <p className="text-xs text-success mt-2">
@@ -119,7 +119,7 @@ export default function Simulate() {
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
                 <Target size={20} className="text-primary" />
               </div>
-              <p className="text-2xl font-bold text-white">
+              <p className="text-2xl font-bold text-slate-800">
                 {result.goal_reached_month ? `Luna ${result.goal_reached_month}` : '—'}
               </p>
               <p className="text-sm text-dim mt-1">Obiectiv economii atins</p>
@@ -132,14 +132,14 @@ export default function Simulate() {
               <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center mb-3">
                 <TrendingDown size={20} className="text-blue-400" />
               </div>
-              <p className="text-2xl font-bold text-white">{result.monthly_avg.toLocaleString('ro-RO')} RON</p>
+              <p className="text-2xl font-bold text-slate-800">{result.monthly_avg.toLocaleString('ro-RO')} RON</p>
               <p className="text-sm text-dim mt-1">Cheltuieli medii lunare</p>
             </div>
           </div>
 
           {/* Chart */}
           <div className="glass-card animate-fade-up" style={{ animationDelay: '500ms' }}>
-            <h3 className="text-sm font-medium text-dim mb-4">Proiecție economii cumulate</h3>
+            <h3 className="text-sm font-semibold text-slate-700 mb-4">Proiecție economii cumulate</h3>
             <ResponsiveContainer width="100%" height={320}>
               <AreaChart data={chartData}>
                 <defs>
@@ -152,10 +152,10 @@ export default function Simulate() {
                     <stop offset="95%" stopColor="#6C7080" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E2231" />
-                <XAxis dataKey="name" tick={{ fill: '#6C7080', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: '#6C7080', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ background: '#1C2030', border: '1px solid #1E2231', borderRadius: 12, color: '#F1F3F5' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                <XAxis dataKey="name" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip contentStyle={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: 12, color: '#0F172A', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} />
                 <ReferenceLine y={result.savings_goal} stroke="#FF6B00" strokeDasharray="5 5" label={{ value: 'Obiectiv', fill: '#FF6B00', fontSize: 11 }} />
                 {compared && (
                   <Area type="monotone" dataKey="baseline" stroke="#6C7080" strokeWidth={1} strokeDasharray="4 4"
@@ -169,8 +169,8 @@ export default function Simulate() {
           </div>
 
           {/* Summary text */}
-          <div className="glass-card animate-fade-up border-primary/20" style={{ animationDelay: '600ms' }}>
-            <p className="text-white font-medium">📊 {result.summary}</p>
+          <div className="glass-card animate-fade-up border-orange-200 bg-orange-50" style={{ animationDelay: '600ms' }}>
+            <p className="text-slate-800 font-medium">📊 {result.summary}</p>
           </div>
         </>
       )}
