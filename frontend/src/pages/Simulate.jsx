@@ -13,6 +13,7 @@ export default function Simulate() {
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [compared, setCompared] = useState(null)
+  const [dragging, setDragging] = useState(null) // 'months' | 'reduction' | 'extra' | null
 
   const run = async () => {
     setLoading(true)
@@ -61,11 +62,16 @@ export default function Simulate() {
               <span className="text-dim">Perioada simulată</span>
             </div>
             <div className="relative pt-1">
-              <div className="absolute -top-5 text-xs font-bold text-primary px-1.5 py-0.5 bg-orange-50 rounded-md border border-orange-200 -translate-x-1/2 pointer-events-none"
-                style={{ left: `calc(${(months-1)/23*100}% + (8px - ${(months-1)/23*100}*.16px))` }}>
-                {months} luni
-              </div>
-              <input type="range" min={1} max={24} value={months} onChange={e => setMonths(+e.target.value)}
+              {dragging === 'months' && (
+                <div className="absolute -top-5 text-xs font-bold text-primary px-1.5 py-0.5 bg-orange-50 rounded-md border border-orange-200 -translate-x-1/2 pointer-events-none"
+                  style={{ left: `calc(${(months-1)/23*100}% + (8px - ${(months-1)/23*100}*.16px))` }}>
+                  {months} luni
+                </div>
+              )}
+              <input type="range" min={1} max={24} value={months}
+                onChange={e => setMonths(+e.target.value)}
+                onMouseDown={() => setDragging('months')} onMouseUp={() => setDragging(null)}
+                onTouchStart={() => setDragging('months')} onTouchEnd={() => setDragging(null)}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
                 style={{ background: `linear-gradient(to right, #FF6B00 ${((months-1)/23)*100}%, #E2E8F0 ${((months-1)/23)*100}%)` }} />
             </div>
@@ -76,11 +82,16 @@ export default function Simulate() {
               <span className="text-dim">Reducere cheltuieli</span>
             </div>
             <div className="relative pt-1">
-              <div className="absolute -top-5 text-xs font-bold text-primary px-1.5 py-0.5 bg-orange-50 rounded-md border border-orange-200 -translate-x-1/2 pointer-events-none"
-                style={{ left: `calc(${(reduction/50)*100}% + (8px - ${(reduction/50)*100}*.16px))` }}>
-                {reduction}%
-              </div>
-              <input type="range" min={0} max={50} value={reduction} onChange={e => setReduction(+e.target.value)}
+              {dragging === 'reduction' && (
+                <div className="absolute -top-5 text-xs font-bold text-primary px-1.5 py-0.5 bg-orange-50 rounded-md border border-orange-200 -translate-x-1/2 pointer-events-none"
+                  style={{ left: `calc(${(reduction/50)*100}% + (8px - ${(reduction/50)*100}*.16px))` }}>
+                  {reduction}%
+                </div>
+              )}
+              <input type="range" min={0} max={50} value={reduction}
+                onChange={e => setReduction(+e.target.value)}
+                onMouseDown={() => setDragging('reduction')} onMouseUp={() => setDragging(null)}
+                onTouchStart={() => setDragging('reduction')} onTouchEnd={() => setDragging(null)}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
                 style={{ background: `linear-gradient(to right, #FF6B00 ${(reduction/50)*100}%, #E2E8F0 ${(reduction/50)*100}%)` }} />
             </div>
@@ -91,11 +102,16 @@ export default function Simulate() {
               <span className="text-dim">Venit extra lunar</span>
             </div>
             <div className="relative pt-1">
-              <div className="absolute -top-5 text-xs font-bold text-success px-1.5 py-0.5 bg-emerald-50 rounded-md border border-emerald-200 -translate-x-1/2 pointer-events-none"
-                style={{ left: `calc(${(extraIncome/3000)*100}% + (8px - ${(extraIncome/3000)*100}*.16px))` }}>
-                {extraIncome} RON
-              </div>
-              <input type="range" min={0} max={3000} step={100} value={extraIncome} onChange={e => setExtraIncome(+e.target.value)}
+              {dragging === 'extra' && (
+                <div className="absolute -top-5 text-xs font-bold text-success px-1.5 py-0.5 bg-emerald-50 rounded-md border border-emerald-200 -translate-x-1/2 pointer-events-none"
+                  style={{ left: `calc(${(extraIncome/3000)*100}% + (8px - ${(extraIncome/3000)*100}*.16px))` }}>
+                  {extraIncome} RON
+                </div>
+              )}
+              <input type="range" min={0} max={3000} step={100} value={extraIncome}
+                onChange={e => setExtraIncome(+e.target.value)}
+                onMouseDown={() => setDragging('extra')} onMouseUp={() => setDragging(null)}
+                onTouchStart={() => setDragging('extra')} onTouchEnd={() => setDragging(null)}
                 className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
                 style={{ background: `linear-gradient(to right, #10B981 ${(extraIncome/3000)*100}%, #E2E8F0 ${(extraIncome/3000)*100}%)` }} />
             </div>
