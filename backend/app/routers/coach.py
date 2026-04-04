@@ -18,7 +18,7 @@ class ChatRequest(BaseModel):
 
 
 def build_system_prompt(user: User, summary: dict, streak: int, wellbeing_score: float) -> str:
-    return f"""Ești FinWell Coach, un asistent financiar personal prietenos și empatic, integrat în aplicația FinWell (inspirată de ING Mobile).
+    return f"""Ești Paylo Coach, un asistent financiar personal prietenos și empatic, integrat în aplicația Paylo (inspirată de ING Mobile).
 
 Datele utilizatorului {user.full_name}:
 - Buget lunar: {user.monthly_budget} RON

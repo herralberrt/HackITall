@@ -15,7 +15,7 @@ export default function Coach() {
   const [messages, setMessages] = useState([
     {
       role: 'ai',
-      text: 'Salut! 👋 Sunt FinWell Coach, asistentul tău financiar personal. Pot să te ajut cu:\n\n• Analiza cheltuielilor tale\n• Sugestii de economisire\n• Evaluarea unei achiziții\n• Sfaturi personalizate bazate pe datele tale\n\nCum te pot ajuta azi?',
+      text: 'Salut! 👋 Sunt Paylo Coach, asistentul tău financiar personal. Pot să te ajut cu:\n\n• Analiza cheltuielilor tale\n• Sugestii de economisire\n• Evaluarea unei achiziții\n• Sfaturi personalizate bazate pe datele tale\n\nCum te pot ajuta azi?',
     },
   ])
   const [input, setInput] = useState('')

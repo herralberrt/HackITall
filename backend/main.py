@@ -6,7 +6,7 @@ from app.routers import auth, transactions, budget, wellbeing, coach, habits, si
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="FinWell API", version="1.0.0")
+app = FastAPI(title="Paylo API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,

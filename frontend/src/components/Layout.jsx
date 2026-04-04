@@ -33,8 +33,8 @@ export default function Layout() {
             </div>
             {!collapsed && (
               <h1 className="text-xl font-bold tracking-tight whitespace-nowrap">
-                <span className="text-primary">Fin</span>
-                <span className="text-white">Well</span>
+                <span className="text-primary">Pay</span>
+                <span className="text-white">lo</span>
               </h1>
             )}
           </div>
@@ -101,7 +101,7 @@ export default function Layout() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-white truncate">{user?.full_name || 'Alex Popescu'}</p>
-                <p className="text-xs text-dim truncate">{user?.email || 'demo@finwell.ro'}</p>
+                <p className="text-xs text-dim truncate">{user?.email || 'demo@paylo.ro'}</p>
               </div>
               <button onClick={logout} className="p-2 text-dim hover:text-danger rounded-lg hover:bg-danger/10 transition-all">
                 <LogOut size={16} />

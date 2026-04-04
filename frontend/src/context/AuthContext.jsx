@@ -66,7 +66,7 @@ export function AuthProvider({ children }) {
       <div className="min-h-screen flex items-center justify-center" style={{ background: '#0B0D11' }}>
         <div className="text-center">
           <div className="w-12 h-12 border-3 border-[#FF6B00] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[#6C7080] text-sm">Se încarcă FinWell...</p>
+          <p className="text-[#6C7080] text-sm">Se încarcă Paylo...</p>
         </div>
       </div>
     )

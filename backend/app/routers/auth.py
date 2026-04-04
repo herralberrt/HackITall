@@ -96,7 +96,7 @@ def update_budget(
 @router.post("/demo", response_model=Token)
 def demo_login(db: Session = Depends(get_db)):
     """Auto-login with the demo account for instant access."""
-    user = db.query(User).filter(User.email == "demo@finwell.ro").first()
+    user = db.query(User).filter(User.email == "demo@paylo.ro").first()
     if not user:
         raise HTTPException(status_code=404, detail="Demo user not found. Run seed.py first.")
     token = create_access_token({"sub": user.email})

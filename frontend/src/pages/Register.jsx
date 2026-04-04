@@ -40,7 +40,7 @@ export default function Register() {
             <Flame size={28} className="text-white" />
           </div>
           <h1 className="text-3xl font-bold">
-            <span className="text-primary">Fin</span>Well
+            <span className="text-primary">Pay</span>lo
           </h1>
           <p className="text-dim mt-2">Începe călătoria spre echilibru financiar</p>
         </div>

@@ -33,7 +33,7 @@ export default function Login() {
             <Flame size={28} className="text-white" />
           </div>
           <h1 className="text-3xl font-bold">
-            <span className="text-primary">Fin</span>Well
+            <span className="text-primary">Pay</span>lo
           </h1>
           <p className="text-dim mt-2">Financial Wellbeing Companion</p>
         </div>
@@ -54,7 +54,7 @@ export default function Login() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="demo@finwell.ro"
+              placeholder="demo@paylo.ro"
               className="w-full px-4 py-3 bg-surface-hover border border-edge rounded-xl text-white placeholder:text-subtle focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-all"
               required
             />
@@ -98,7 +98,7 @@ export default function Login() {
         </form>
 
         <p className="text-center text-xs text-subtle mt-6">
-          Demo: demo@finwell.ro / demo123
+          Demo: demo@paylo.ro / demo123
         </p>
       </div>
     </div>
