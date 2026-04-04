@@ -50,40 +50,55 @@ export default function Simulate() {
       </div>
 
       {/* Controls */}
-      <div className="glass-card animate-fade-up space-y-6" style={{ animationDelay: '100ms' }}>
+      <div className="glass-card animate-fade-up space-y-6 overflow-hidden" style={{ animationDelay: '100ms' }}>
         <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
           <Sparkles size={16} className="text-primary" /> Configurează simularea
         </h3>
 
         <div className="space-y-5">
           <div>
-            <div className="flex justify-between text-sm mb-2">
+            <div className="flex justify-between text-sm mb-4">
               <span className="text-dim">Perioada simulată</span>
-              <span className="font-semibold text-slate-800">{months} luni</span>
             </div>
-            <input type="range" min={1} max={24} value={months} onChange={e => setMonths(+e.target.value)}
-              className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
-              style={{ background: `linear-gradient(to right, #FF6B00 ${(months/24)*100}%, #E2E8F0 ${(months/24)*100}%)` }} />
+            <div className="relative pt-1">
+              <div className="absolute -top-5 text-xs font-bold text-primary px-1.5 py-0.5 bg-orange-50 rounded-md border border-orange-200 -translate-x-1/2 pointer-events-none"
+                style={{ left: `calc(${(months-1)/23*100}% + (8px - ${(months-1)/23*100}*.16px))` }}>
+                {months} luni
+              </div>
+              <input type="range" min={1} max={24} value={months} onChange={e => setMonths(+e.target.value)}
+                className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
+                style={{ background: `linear-gradient(to right, #FF6B00 ${((months-1)/23)*100}%, #E2E8F0 ${((months-1)/23)*100}%)` }} />
+            </div>
           </div>
 
           <div>
-            <div className="flex justify-between text-sm mb-2">
+            <div className="flex justify-between text-sm mb-4">
               <span className="text-dim">Reducere cheltuieli</span>
-              <span className="font-medium text-primary">{reduction}%</span>
             </div>
-            <input type="range" min={0} max={50} value={reduction} onChange={e => setReduction(+e.target.value)}
-              className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
-              style={{ background: `linear-gradient(to right, #FF6B00 ${(reduction/50)*100}%, #E2E8F0 ${(reduction/50)*100}%)` }} />
+            <div className="relative pt-1">
+              <div className="absolute -top-5 text-xs font-bold text-primary px-1.5 py-0.5 bg-orange-50 rounded-md border border-orange-200 -translate-x-1/2 pointer-events-none"
+                style={{ left: `calc(${(reduction/50)*100}% + (8px - ${(reduction/50)*100}*.16px))` }}>
+                {reduction}%
+              </div>
+              <input type="range" min={0} max={50} value={reduction} onChange={e => setReduction(+e.target.value)}
+                className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
+                style={{ background: `linear-gradient(to right, #FF6B00 ${(reduction/50)*100}%, #E2E8F0 ${(reduction/50)*100}%)` }} />
+            </div>
           </div>
 
           <div>
-            <div className="flex justify-between text-sm mb-2">
+            <div className="flex justify-between text-sm mb-4">
               <span className="text-dim">Venit extra lunar</span>
-              <span className="font-medium text-success">{extraIncome} RON</span>
             </div>
-            <input type="range" min={0} max={3000} step={100} value={extraIncome} onChange={e => setExtraIncome(+e.target.value)}
-              className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
-              style={{ background: `linear-gradient(to right, #10B981 ${(extraIncome/3000)*100}%, #E2E8F0 ${(extraIncome/3000)*100}%)` }} />
+            <div className="relative pt-1">
+              <div className="absolute -top-5 text-xs font-bold text-success px-1.5 py-0.5 bg-emerald-50 rounded-md border border-emerald-200 -translate-x-1/2 pointer-events-none"
+                style={{ left: `calc(${(extraIncome/3000)*100}% + (8px - ${(extraIncome/3000)*100}*.16px))` }}>
+                {extraIncome} RON
+              </div>
+              <input type="range" min={0} max={3000} step={100} value={extraIncome} onChange={e => setExtraIncome(+e.target.value)}
+                className="w-full h-2 rounded-full appearance-none cursor-pointer accent-primary"
+                style={{ background: `linear-gradient(to right, #10B981 ${(extraIncome/3000)*100}%, #E2E8F0 ${(extraIncome/3000)*100}%)` }} />
+            </div>
           </div>
         </div>
 

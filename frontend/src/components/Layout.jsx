@@ -34,21 +34,21 @@ export default function Layout() {
 
         <div className="relative flex flex-col h-full">
           {/* Logo */}
-          <div className="px-4 pt-6 pb-4 flex items-center justify-between" style={{ minHeight: 80 }}>
-            <div className={`flex items-center gap-3 ${collapsed ? 'justify-center w-full' : ''}`}>
+          <div className="px-5 pt-7 pb-5 flex items-center justify-between" style={{ minHeight: 92 }}>
+            <div className={`flex items-center gap-3.5 ${collapsed ? 'justify-center w-full' : ''}`}>
               <img
                 src={robotImg}
                 alt="Paylo"
                 className="shrink-0 rounded-2xl object-cover"
-                style={{ width: collapsed ? 44 : 44, height: 44 }}
+                style={{ width: collapsed ? 46 : 54, height: collapsed ? 46 : 54 }}
               />
               {!collapsed && (
                 <div>
-                  <h1 className="text-2xl font-extrabold tracking-tight leading-none">
+                  <h1 className="text-3xl font-extrabold tracking-tight leading-none">
                     <span className="text-primary">Pay</span>
                     <span className="text-slate-800">lo</span>
                   </h1>
-                  <p className="text-xs text-dim font-medium">Financial Wellbeing</p>
+                  <p className="text-xs text-dim font-semibold mt-0.5 tracking-wide">Financial Wellbeing</p>
                 </div>
               )}
             </div>
@@ -159,8 +159,8 @@ export default function Layout() {
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 min-w-0 overflow-x-hidden">
-        <div className="p-6 lg:p-10 xl:p-12 w-full">
+      <main className="flex-1 min-w-0 overflow-x-hidden flex justify-center">
+        <div className="p-6 lg:p-8 w-full max-w-5xl">
           <Outlet />
         </div>
       </main>
