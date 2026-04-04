@@ -8,7 +8,7 @@ from app.database import engine, Base, SessionLocal
 from app.models.models import (
     User, Transaction, BudgetCategory, HabitStreak,
     MoodLog, WellbeingScore, CategoryType, MoodType,
-    PurchaseMood, PurchaseMoodType,
+    PurchaseMood, PurchaseMoodType, RecurringPayment,
 )
 from app.services.auth_service import get_password_hash
 from app.ml.analyzer import compute_wellbeing_score
@@ -506,6 +506,59 @@ def create_habit_streak(db, user_id):
     db.commit()
 
 
+# ── Recurring payments per profile ───────────────────────────────────────
+RECURRING_DEFAULT = [
+    # (description, category, amount, day_of_month)
+    ("Chirie apartament Titan", "rent",          1800, 1),
+    ("Digi Internet + TV",      "utilities",       55, 2),
+    ("Orange Abonament",        "utilities",       35, 3),
+    ("Netflix Premium",         "entertainment",   45, 5),
+    ("Spotify Premium",         "entertainment",   25, 5),
+    ("World Class Sala",        "health",          149, 10),
+]
+
+RECURRING_GOOD = [
+    ("Chirie apartament",       "rent",          1500, 1),
+    ("Digi Internet",           "utilities",       45, 2),
+    ("Orange Abonament",        "utilities",       30, 3),
+    ("Netflix",                 "entertainment",   32, 5),
+    ("Sala fitness",            "health",          120, 10),
+    ("Economii automate ING",   "savings",         600, 1),
+]
+
+RECURRING_BAD = [
+    ("Chirie apartament",       "rent",          2200, 1),
+    ("Digi Internet + TV",      "utilities",       80, 2),
+    ("Netflix",                 "entertainment",   45, 5),
+    ("HBO Max",                 "entertainment",   39, 5),
+    ("Disney+",                 "entertainment",   30, 5),
+    ("Spotify",                 "entertainment",   25, 5),
+]
+
+RECURRING_NEUTRAL = [
+    ("Chirie apartament",       "rent",          1600, 1),
+    ("Digi Internet",           "utilities",       50, 2),
+    ("Orange Abonament",        "utilities",       35, 3),
+    ("Netflix",                 "entertainment",   40, 5),
+    ("Sala fitness",            "health",          100, 10),
+]
+
+
+def create_recurring_payments(db, user_id, items):
+    """Seed recurring payment definitions for a user."""
+    for desc, cat, amount, day in items:
+        rp = RecurringPayment(
+            user_id=user_id,
+            description=desc,
+            amount=amount,
+            category=CategoryType(cat),
+            day_of_month=day,
+            is_active=True,
+        )
+        db.add(rp)
+    db.commit()
+
+
 def create_purchase_moods(db, user_id, transactions):
     """Seed purchase mood logs — imediat după cumpărare + follow-up la 2 luni (demo)."""
     # Alege tranzacții > 100 RON neplanificate pentru demo
@@ -579,11 +632,17 @@ def seed():
         create_mood_logs(db, user.id)
         create_wellbeing_scores(db, user.id, txs)
         create_budget_categories(db, user.id)
+        create_recurring_payments(db, user.id, RECURRING_DEFAULT)
         create_habit_streak(db, user.id)
         create_purchase_moods(db, user.id, txs)
         print(f"   ✅ demo@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
-        print("⚠️  demo@paylo.ro already exists. Skipping.")
+        u = db.query(User).filter(User.email == "demo@paylo.ro").first()
+        if u and db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0:
+            create_recurring_payments(db, u.id, RECURRING_DEFAULT)
+            print("   ✅ demo: recurring payments added")
+        else:
+            print("⚠️  demo@paylo.ro already exists. Skipping.")
 
     # ── demo_good — economisitor disciplinat ──────────────────────────────
     if not db.query(User).filter(User.email == "demo_good@paylo.ro").first():
@@ -609,6 +668,7 @@ def seed():
         create_wellbeing_scores(db, u.id, txs, monthly_budget=3500.0,
                                 months_cfg=MONTHS_GOOD, mood_profiles_cfg=MOOD_PROFILES_GOOD)
         create_budget_categories(db, u.id, BUDGET_LIMITS_GOOD)
+        create_recurring_payments(db, u.id, RECURRING_GOOD)
         streak = HabitStreak(user_id=u.id, current_streak=42, longest_streak=55,
                              last_check_date=datetime.now(timezone.utc) - timedelta(hours=2),
                              total_days_on_budget=160)
@@ -617,10 +677,15 @@ def seed():
         print(f"   ✅ demo_good@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
         u = db.query(User).filter(User.email == "demo_good@paylo.ro").first()
-        if u and db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0:
+        needs_budget = db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0
+        needs_recurring = db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0
+        if needs_budget:
             create_budget_categories(db, u.id, BUDGET_LIMITS_GOOD)
             print("   ✅ demo_good: budget categories added")
-        else:
+        if needs_recurring:
+            create_recurring_payments(db, u.id, RECURRING_GOOD)
+            print("   ✅ demo_good: recurring payments added")
+        if not needs_budget and not needs_recurring:
             print("⚠️  demo_good@paylo.ro already exists. Skipping.")
 
     # ── demo_bad — cheltuitor impulsiv ────────────────────────────────────
@@ -647,6 +712,7 @@ def seed():
         create_wellbeing_scores(db, u.id, txs, monthly_budget=4000.0,
                                 months_cfg=MONTHS_BAD, mood_profiles_cfg=MOOD_PROFILES_BAD)
         create_budget_categories(db, u.id, BUDGET_LIMITS_BAD)
+        create_recurring_payments(db, u.id, RECURRING_BAD)
         streak = HabitStreak(user_id=u.id, current_streak=1, longest_streak=4,
                              last_check_date=datetime.now(timezone.utc) - timedelta(hours=36),
                              total_days_on_budget=12)
@@ -656,10 +722,15 @@ def seed():
         print(f"   ✅ demo_bad@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
         u = db.query(User).filter(User.email == "demo_bad@paylo.ro").first()
-        if u and db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0:
+        needs_budget = db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0
+        needs_recurring = db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0
+        if needs_budget:
             create_budget_categories(db, u.id, BUDGET_LIMITS_BAD)
             print("   ✅ demo_bad: budget categories added")
-        else:
+        if needs_recurring:
+            create_recurring_payments(db, u.id, RECURRING_BAD)
+            print("   ✅ demo_bad: recurring payments added")
+        if not needs_budget and not needs_recurring:
             print("⚠️  demo_bad@paylo.ro already exists. Skipping.")
 
     # ── demo_neutral — cheltuitor mediu ───────────────────────────────────
@@ -686,6 +757,7 @@ def seed():
         create_wellbeing_scores(db, u.id, txs, monthly_budget=4000.0,
                                 months_cfg=MONTHS_NEUTRAL, mood_profiles_cfg=MOOD_PROFILES_NEUTRAL)
         create_budget_categories(db, u.id, BUDGET_LIMITS_NEUTRAL)
+        create_recurring_payments(db, u.id, RECURRING_NEUTRAL)
         streak = HabitStreak(user_id=u.id, current_streak=8, longest_streak=14,
                              last_check_date=datetime.now(timezone.utc) - timedelta(hours=20),
                              total_days_on_budget=65)
@@ -694,10 +766,15 @@ def seed():
         print(f"   ✅ demo_neutral@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
         u = db.query(User).filter(User.email == "demo_neutral@paylo.ro").first()
-        if u and db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0:
+        needs_budget = db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0
+        needs_recurring = db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0
+        if needs_budget:
             create_budget_categories(db, u.id, BUDGET_LIMITS_NEUTRAL)
             print("   ✅ demo_neutral: budget categories added")
-        else:
+        if needs_recurring:
+            create_recurring_payments(db, u.id, RECURRING_NEUTRAL)
+            print("   ✅ demo_neutral: recurring payments added")
+        if not needs_budget and not needs_recurring:
             print("⚠️  demo_neutral@paylo.ro already exists. Skipping.")
 
     db.close()

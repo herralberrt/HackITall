@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
-import { PiggyBank, AlertCircle, Settings, TrendingUp, TrendingDown, Check, X as XIcon } from 'lucide-react'
+import { PiggyBank, AlertCircle, Settings, TrendingUp, TrendingDown, Check, X as XIcon, RefreshCw, Plus, Pause, Play, Trash2 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 
 const CAT_COLORS = {
@@ -26,8 +26,11 @@ export default function Budget() {
   const [summary, setSummary] = useState(null)
   const [budgets, setBudgets] = useState([])
   const [history, setHistory] = useState({})
+  const [recurring, setRecurring] = useState([])
   const [loading, setLoading] = useState(true)
   const [showSettings, setShowSettings] = useState(false)
+  const [showAddRecurring, setShowAddRecurring] = useState(false)
+  const [newRecurring, setNewRecurring] = useState({ description: '', amount: '', category: 'utilities', day_of_month: '1' })
 
   // settings form state
   const [formBudget, setFormBudget] = useState('')
@@ -40,14 +43,16 @@ export default function Budget() {
 
   const loadData = async () => {
     try {
-      const [sm, bg, hi] = await Promise.all([
+      const [sm, bg, hi, rec] = await Promise.all([
         api.get('/transactions/summary'),
         api.get('/budget/'),
         api.get('/budget/history'),
+        api.get('/recurring/'),
       ])
       setSummary(sm.data)
       setBudgets(bg.data)
       setHistory(hi.data || {})
+      setRecurring(rec.data || [])
     } catch (err) { console.error(err) }
     finally { setLoading(false) }
   }
@@ -90,6 +95,29 @@ export default function Budget() {
     } finally {
       setSaving(false)
     }
+  }
+
+  const toggleRecurring = async (id) => {
+    await api.patch(`/recurring/${id}/toggle`)
+    setRecurring(prev => prev.map(r => r.id === id ? { ...r, is_active: !r.is_active } : r))
+  }
+
+  const deleteRecurring = async (id) => {
+    await api.delete(`/recurring/${id}`)
+    setRecurring(prev => prev.filter(r => r.id !== id))
+  }
+
+  const addRecurring = async () => {
+    if (!newRecurring.description || !newRecurring.amount) return
+    const res = await api.post('/recurring/', {
+      description: newRecurring.description,
+      amount: parseFloat(newRecurring.amount),
+      category: newRecurring.category,
+      day_of_month: parseInt(newRecurring.day_of_month) || 1,
+    })
+    setRecurring(prev => [...prev, res.data])
+    setNewRecurring({ description: '', amount: '', category: 'utilities', day_of_month: '1' })
+    setShowAddRecurring(false)
   }
 
   if (loading) {
@@ -247,6 +275,139 @@ export default function Budget() {
           </div>
         ))}
       </div>
+
+      {/* Recurring Payments Section */}
+      <div className="glass-card animate-fade-up" style={{ animationDelay: '500ms' }}>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'var(--accent)' }}>
+              <RefreshCw size={18} className="text-primary" />
+            </div>
+            <div>
+              <p className="font-semibold" style={{ color: 'var(--foreground)' }}>Plăți recurente</p>
+              <p className="text-xs text-dim">{recurring.filter(r => r.is_active).length} active · {recurring.reduce((s, r) => r.is_active ? s + r.amount : s, 0).toLocaleString('ro-RO')} RON/lună</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowAddRecurring(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all"
+            style={{ background: 'var(--accent)', color: 'var(--primary)' }}
+          >
+            <Plus size={15} /> Adaugă
+          </button>
+        </div>
+
+        {recurring.length === 0 ? (
+          <p className="text-sm text-dim text-center py-4">Nicio plată recurentă setată.</p>
+        ) : (
+          <div className="space-y-2">
+            {recurring.map(r => (
+              <div key={r.id} className="flex items-center gap-3 p-3 rounded-xl transition-all"
+                style={{ background: 'var(--muted)', opacity: r.is_active ? 1 : 0.5 }}>
+                <span className="text-xl shrink-0">{CAT_ICONS[r.category] || '📦'}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate" style={{ color: 'var(--foreground)' }}>{r.description}</p>
+                  <p className="text-xs text-dim">
+                    {r.amount.toLocaleString('ro-RO')} RON · ziua {r.day_of_month} a lunii
+                    {!r.is_active && <span className="ml-2 text-amber-500 font-medium">· Pausat</span>}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => toggleRecurring(r.id)}
+                    title={r.is_active ? 'Pausează' : 'Reactivează'}
+                    className="p-1.5 rounded-lg transition-all hover:opacity-70"
+                    style={{ color: r.is_active ? 'var(--muted-foreground)' : 'var(--primary)' }}
+                  >
+                    {r.is_active ? <Pause size={15} /> : <Play size={15} />}
+                  </button>
+                  <button
+                    onClick={() => deleteRecurring(r.id)}
+                    title="Șterge"
+                    className="p-1.5 rounded-lg transition-all hover:opacity-70"
+                    style={{ color: '#ef4444' }}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Add Recurring Modal */}
+      {showAddRecurring && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
+          onClick={e => { if (e.target === e.currentTarget) setShowAddRecurring(false) }}>
+          <div className="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
+            style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
+            <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+              <p className="font-bold" style={{ color: 'var(--foreground)' }}>Adaugă plată recurentă</p>
+              <button onClick={() => setShowAddRecurring(false)} className="p-1.5 rounded-lg" style={{ color: 'var(--muted-foreground)' }}>
+                <XIcon size={18} />
+              </button>
+            </div>
+            <div className="px-6 py-5 space-y-4">
+              <div>
+                <label className="text-sm font-medium block mb-1" style={{ color: 'var(--foreground)' }}>Descriere</label>
+                <input
+                  type="text"
+                  placeholder="ex: Netflix, Chirie, Abonament gym..."
+                  value={newRecurring.description}
+                  onChange={e => setNewRecurring(p => ({ ...p, description: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl text-sm focus:outline-none"
+                  style={{ background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm font-medium block mb-1" style={{ color: 'var(--foreground)' }}>Sumă (RON)</label>
+                  <input
+                    type="number" min="0"
+                    value={newRecurring.amount}
+                    onChange={e => setNewRecurring(p => ({ ...p, amount: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl text-sm focus:outline-none"
+                    style={{ background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium block mb-1" style={{ color: 'var(--foreground)' }}>Ziua lunii</label>
+                  <input
+                    type="number" min="1" max="28"
+                    value={newRecurring.day_of_month}
+                    onChange={e => setNewRecurring(p => ({ ...p, day_of_month: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl text-sm focus:outline-none"
+                    style={{ background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium block mb-1" style={{ color: 'var(--foreground)' }}>Categorie</label>
+                <select
+                  value={newRecurring.category}
+                  onChange={e => setNewRecurring(p => ({ ...p, category: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl text-sm focus:outline-none"
+                  style={{ background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                >
+                  {ALL_CATS.map(cat => (
+                    <option key={cat} value={cat}>{CAT_ICONS[cat]} {CAT_LABELS[cat]}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-3 px-6 py-4" style={{ borderTop: '1px solid var(--border)' }}>
+              <button onClick={() => setShowAddRecurring(false)}
+                className="px-4 py-2 rounded-xl text-sm font-medium"
+                style={{ color: 'var(--muted-foreground)' }}>Anulează</button>
+              <button onClick={addRecurring}
+                className="px-5 py-2 rounded-xl text-sm font-semibold"
+                style={{ background: 'var(--primary)', color: 'white' }}>Adaugă</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Settings Modal */}
       {showSettings && (

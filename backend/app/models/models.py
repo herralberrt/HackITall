@@ -60,6 +60,7 @@ class User(Base):
     mood_logs = relationship("MoodLog", back_populates="owner")
     wellbeing_scores = relationship("WellbeingScore", back_populates="owner")
     purchase_moods = relationship("PurchaseMood", back_populates="owner")
+    recurring_payments = relationship("RecurringPayment", back_populates="owner")
 
 
 class Transaction(Base):
@@ -169,3 +170,22 @@ class BudgetChangeLog(Base):
     changed_at = Column(DateTime(timezone=True), server_default=func.now())
 
     owner = relationship("User")
+
+
+class RecurringPayment(Base):
+    __tablename__ = "recurring_payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    description = Column(String, nullable=False)
+    amount = Column(Float, nullable=False)
+    category = Column(Enum(CategoryType), default=CategoryType.utilities)
+    # Day of month (1-28) when payment is due
+    day_of_month = Column(Integer, nullable=False, default=1)
+    # Whether this recurring payment is still active
+    is_active = Column(Boolean, default=True)
+    # Last time this was auto-processed into a transaction
+    last_processed = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    owner = relationship("User", back_populates="recurring_payments")

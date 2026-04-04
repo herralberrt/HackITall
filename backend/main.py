@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import asyncio
 
 from app.database import engine, Base
-from app.routers import auth, transactions, budget, wellbeing, coach, habits, simulate, ml_insights, fomo, mood_followup, world_events
+from app.routers import auth, transactions, budget, wellbeing, coach, habits, simulate, ml_insights, fomo, mood_followup, world_events, recurring
 from app.routers.world_events import background_refresh_loop
 
 Base.metadata.create_all(bind=engine)
@@ -42,6 +42,7 @@ app.include_router(ml_insights.router, prefix="/api/ml", tags=["ml"])
 app.include_router(fomo.router, prefix="/api/fomo", tags=["fomo"])
 app.include_router(mood_followup.router, prefix="/api/mood-followup", tags=["mood-followup"])
 app.include_router(world_events.router, prefix="/api/world-events", tags=["world-events"])
+app.include_router(recurring.router, prefix="/api/recurring", tags=["recurring"])
 
 
 @app.get("/api/health")
