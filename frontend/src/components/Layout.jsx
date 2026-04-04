@@ -53,7 +53,7 @@ export default function Layout() {
               <img
                 src={robotImg}
                 alt="Paylo"
-                className="w-9 h-9 rounded-xl object-cover"
+                className="w-12 h-12 rounded-xl object-cover"
               />
             </div>
             {expanded && (

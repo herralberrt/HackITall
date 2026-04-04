@@ -280,7 +280,7 @@ export default function Home() {
           icon={Flame}
           label="Streak curent"
           value={`${streak?.current_streak || 0} zile`}
-          sub={streak?.next_milestone ? `🎯 Următor milestone: ${streak.next_milestone} zile` : '🏆 Streak maxim atins!'}
+          sub={streak?.next_milestone ? `Următor milestone: ${streak.next_milestone} zile` : '🏆 Streak maxim atins!'}
           color="#FF6B00"
           delay={200}
           cardClass="card-orange"
@@ -387,7 +387,7 @@ export default function Home() {
           <p className="text-xs text-dim mb-4">Fiecare punct = o tranzacție. Identifică zilele cu cheltuieli mari.</p>
           <ResponsiveContainer width="100%" height={260}>
             <ScatterChart>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#CBD5E1" />
               <XAxis type="number" dataKey="x" name="Ziua lunii" domain={[1, 31]}
                 tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false}
                 label={{ value: 'Ziua lunii', fill: '#94A3B8', fontSize: 11, dy: 16 }} />
@@ -420,9 +420,9 @@ export default function Home() {
               <div key={i} className="bg-amber-50 rounded-2xl px-6 py-5 border border-amber-100 w-full max-w-md">
                 <p className="text-sm text-slate-700 font-medium leading-relaxed break-words">{t.message}</p>
                 <p className="text-xs text-amber-600 mt-3">
-                  {t.type === 'weekday_trigger' ? '📅 Pattern zilnic' :
-                   t.type === 'unplanned_high' ? '⚡ Cheltuieli impulsive' :
-                   t.type === 'mood_spending' ? '😔 Corelație emoțională' : '💡 Insight'}
+                  {t.type === 'weekday_trigger' ? 'Pattern zilnic' :
+                   t.type === 'unplanned_high' ? 'Cheltuieli impulsive' :
+                   t.type === 'mood_spending' ? 'Corelație emoțională' : 'Insight'}
                 </p>
               </div>
             ))}
@@ -432,7 +432,7 @@ export default function Home() {
 
       {/* World Events Insights */}
       {worldInsights && (
-        <div className="glass-card animate-fade-up" style={{ animationDelay: '650ms', marginTop: '3rem' }}>
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '650ms', marginTop: '3rem', padding: '2rem' }}>
           <div className="flex items-center justify-between mb-5">
             <h3 className="text-base font-semibold text-slate-700 flex items-center gap-2">
               <Newspaper size={18} className="text-indigo-500" /> Ce se întâmplă în lume — Impact financiar
@@ -467,14 +467,11 @@ export default function Home() {
             <div className="mb-5 space-y-3">
               <p className="text-xs font-bold text-indigo-600 uppercase tracking-wide">Știri adăugate de tine</p>
               {customEvents.map((ev) => (
-                <div key={ev.idx} className={`rounded-2xl px-5 py-4 border flex items-start gap-4 ${
+                <div key={ev.idx} className={`rounded-2xl px-6 py-5 border flex items-start gap-4 ${
                   ev.impact === 'negative' ? 'bg-red-50 border-red-100' :
                   ev.impact === 'positive' ? 'bg-emerald-50 border-emerald-100' :
                   'bg-indigo-50 border-indigo-100'
                 }`}>
-                  <span className="text-lg shrink-0 mt-0.5">
-                    {ev.impact === 'negative' ? '📉' : ev.impact === 'positive' ? '📈' : '📰'}
-                  </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2 mb-1">
                       <p className="text-sm font-bold text-slate-700">{ev.title}</p>
@@ -493,14 +490,11 @@ export default function Home() {
           {worldInsights.personalized_tips?.length > 0 && (
             <div className="space-y-6">
               {worldInsights.personalized_tips.map((tip, i) => (
-                <div key={i} className={`rounded-2xl px-5 py-4 border flex items-start gap-4 ${
+                <div key={i} className={`rounded-2xl px-6 py-5 border flex items-start gap-4 ${
                   tip.impact === 'negative' ? 'bg-red-50 border-red-100' :
                   tip.impact === 'positive' ? 'bg-emerald-50 border-emerald-100' :
                   'bg-indigo-50 border-indigo-100'
                 }`}>
-                  <span className="text-lg shrink-0 mt-0.5">
-                    {tip.impact === 'negative' ? '📉' : tip.impact === 'positive' ? '📈' : '📊'}
-                  </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <p className="text-sm font-bold text-slate-700">{tip.event_title}</p>
@@ -521,38 +515,38 @@ export default function Home() {
 
       {/* Modal: Adaugă știre custom */}
       {showAddNews && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.5)' }}>
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-10" style={{ background: 'rgba(0,0,0,0.5)' }}>
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-xl space-y-5" style={{ padding: '3rem' }}>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-800">Adaugă știre personalizată</h3>
               <button onClick={() => setShowAddNews(false)} className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"><XIcon size={18} /></button>
             </div>
-            <form onSubmit={addCustomNews} className="space-y-3">
+            <form onSubmit={addCustomNews} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">Titlu *</label>
                 <input required value={addNewsForm.title} onChange={e => setAddNewsForm(f => ({ ...f, title: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400" placeholder="ex: Prețul benzinei crește cu 10%" />
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400" placeholder="ex: Prețul benzinei crește cu 10%" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">Sursă</label>
                   <input value={addNewsForm.source} onChange={e => setAddNewsForm(f => ({ ...f, source: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400" placeholder="ex: Digi24" />
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400" placeholder="ex: Digi24" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">Impact</label>
                   <select value={addNewsForm.impact} onChange={e => setAddNewsForm(f => ({ ...f, impact: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 bg-white">
-                    <option value="positive">📈 Pozitiv</option>
-                    <option value="negative">📉 Negativ</option>
-                    <option value="neutral">📊 Neutru</option>
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 bg-white">
+                    <option value="positive">Pozitiv</option>
+                    <option value="negative">Negativ</option>
+                    <option value="neutral">Neutru</option>
                   </select>
                 </div>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">Categorie</label>
                 <select value={addNewsForm.category} onChange={e => setAddNewsForm(f => ({ ...f, category: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 bg-white">
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 bg-white">
                   <option value="global">Global</option>
                   <option value="bnr">Politică monetară</option>
                   <option value="inflatie">Inflație</option>
@@ -567,11 +561,11 @@ export default function Home() {
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">Sfat financiar</label>
                 <textarea value={addNewsForm.financial_tip} onChange={e => setAddNewsForm(f => ({ ...f, financial_tip: e.target.value }))}
-                  rows={2} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 resize-none"
+                  rows={3} className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 resize-none"
                   placeholder="Ce ar trebui să facă utilizatorul în legătură cu această știre?" />
               </div>
               <button type="submit" disabled={addingNews}
-                className="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-50">
+                className="w-full py-3.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-50">
                 {addingNews ? 'Se adaugă...' : '+ Adaugă știre'}
               </button>
             </form>
