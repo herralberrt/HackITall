@@ -9,6 +9,7 @@ const DEMO_PROFILES = [
     email: 'demo_good@paylo.ro',
     label: 'Andrei — Economisitor',
     desc: 'disciplinat, sub buget',
+    emoji: '✅',
     color: 'from-emerald-50 to-green-50 border-emerald-200 text-emerald-700',
     badge: 'bg-emerald-100 text-emerald-700',
   },
@@ -16,6 +17,7 @@ const DEMO_PROFILES = [
     email: 'demo_neutral@paylo.ro',
     label: 'Ion — Echilibrat',
     desc: 'uneori devieri mici',
+    emoji: '⚖️',
     color: 'from-blue-50 to-indigo-50 border-blue-200 text-blue-700',
     badge: 'bg-blue-100 text-blue-700',
   },
@@ -23,6 +25,7 @@ const DEMO_PROFILES = [
     email: 'demo_bad@paylo.ro',
     label: 'Maria — Impulsivă',
     desc: 'mult peste buget',
+    emoji: '🚨',
     color: 'from-red-50 to-orange-50 border-red-200 text-red-700',
     badge: 'bg-red-100 text-red-700',
   },
@@ -63,11 +66,11 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 login-bg">
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #FFF7F0 0%, #F0F4F8 60%, #EEF2FF 100%)' }}>
       <div className="w-full max-w-md animate-fade-up">
         {/* Logo */}
         <div className="text-center mb-8">
-          {/* <img src={robotImg} alt="Paylo" className="w-20 h-20 object-contain mx-auto mb-4 rounded-2xl" /> */}
+          <img src={robotImg} alt="Paylo" className="w-20 h-20 object-contain mx-auto mb-4 rounded-2xl" />
           <h1 className="text-4xl font-bold">
             <span className="text-primary">Pay</span><span className="text-slate-800">lo</span>
           </h1>
@@ -106,7 +109,7 @@ export default function Login() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="glass-card space-y-5">
-          <h2 className="text-xl font-bold text-slate-800 text-center">Bine ai revenit!</h2>
+          <h2 className="text-xl font-bold text-slate-800 text-center">Bine ai revenit! 👋</h2>
 
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-600 text-sm px-4 py-3 rounded-xl">

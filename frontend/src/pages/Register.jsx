@@ -5,10 +5,10 @@ import { Eye, EyeOff, Target, Heart, Zap, Shield } from 'lucide-react'
 import robotImg from '../assets/paylo-logo.png'
 
 const GOAL_OPTIONS = [
-  { value: 'save_more', label: 'Economisesc mai mult', desc: 'Vreau să pun bani deoparte' },
-  { value: 'control_impulse', label: 'Control impulsuri', desc: 'Cheltuiesc impulsiv' },
-  { value: 'track_spending', label: 'Urmăresc cheltuielile', desc: 'Vreau vizibilitate' },
-  { value: 'reduce_stress', label: 'Reduc stresul financiar', desc: 'Banii îmi dau anxietate' },
+  { value: 'save_more', label: '💰 Economisesc mai mult', desc: 'Vreau să pun bani deoparte' },
+  { value: 'control_impulse', label: '🧠 Control impulsuri', desc: 'Cheltuiesc impulsiv' },
+  { value: 'track_spending', label: '📊 Urmăresc cheltuielile', desc: 'Vreau vizibilitate' },
+  { value: 'reduce_stress', label: '😌 Reduc stresul financiar', desc: 'Banii îmi dau anxietate' },
 ]
 
 const VALUES_OPTIONS = ['securitate', 'libertate', 'experiențe', 'familie', 'sănătate', 'carieră', 'divertisment', 'călătorii']
@@ -56,10 +56,11 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 py-8 login-bg">
+    <div className="min-h-screen flex items-center justify-center p-4 py-8" style={{ background: 'linear-gradient(135deg, #FFF7F0 0%, #F0F4F8 60%, #EEF2FF 100%)' }}>
       <div className="w-full max-w-lg animate-fade-up">
         {/* Logo */}
         <div className="text-center mb-6">
+          <img src={robotImg} alt="Paylo" className="w-16 h-16 object-contain mx-auto mb-3 rounded-2xl" />
           <h1 className="text-3xl font-bold">
             <span className="text-primary">Pay</span><span className="text-slate-800">lo</span>
           </h1>
