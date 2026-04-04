@@ -5,10 +5,10 @@ import { Eye, EyeOff, Target, Heart, Zap, Shield } from 'lucide-react'
 import robotImg from '../assets/paylo-logo.png'
 
 const GOAL_OPTIONS = [
-  { value: 'save_more', label: '💰 Economisesc mai mult', desc: 'Vreau să pun bani deoparte' },
-  { value: 'control_impulse', label: '🧠 Control impulsuri', desc: 'Cheltuiesc impulsiv' },
-  { value: 'track_spending', label: '📊 Urmăresc cheltuielile', desc: 'Vreau vizibilitate' },
-  { value: 'reduce_stress', label: '😌 Reduc stresul financiar', desc: 'Banii îmi dau anxietate' },
+  { value: 'save_more', label: 'Economisesc mai mult', desc: 'Vreau să pun bani deoparte' },
+  { value: 'control_impulse', label: 'Control impulsuri', desc: 'Cheltuiesc impulsiv' },
+  { value: 'track_spending', label: 'Urmăresc cheltuielile', desc: 'Vreau vizibilitate' },
+  { value: 'reduce_stress', label: 'Reduc stresul financiar', desc: 'Banii îmi dau anxietate' },
 ]
 
 const VALUES_OPTIONS = ['securitate', 'libertate', 'experiențe', 'familie', 'sănătate', 'carieră', 'divertisment', 'călătorii']
@@ -60,7 +60,6 @@ export default function Register() {
       <div className="w-full max-w-lg animate-fade-up">
         {/* Logo */}
         <div className="text-center mb-6">
-          <img src={robotImg} alt="Paylo" className="w-16 h-16 object-contain mx-auto mb-3 rounded-2xl" />
           <h1 className="text-3xl font-bold">
             <span className="text-primary">Pay</span><span className="text-slate-800">lo</span>
           </h1>
@@ -81,7 +80,7 @@ export default function Register() {
 
           {step === 1 && (
             <>
-              <h2 className="text-lg font-bold text-slate-800">Contul tău 🔐</h2>
+              <h2 className="text-lg font-bold text-slate-800">Contul tău</h2>
 
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Nume complet</label>
@@ -109,12 +108,12 @@ export default function Register() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">💼 Buget lunar (RON)</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Buget lunar (RON)</label>
                   <input type="number" value={form.monthly_budget} onChange={set('monthly_budget')}
                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-primary focus:ring-2 focus:ring-orange-100 transition-all" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">🎯 Obiectiv economii</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Obiectiv economii</label>
                   <input type="number" value={form.savings_goal} onChange={set('savings_goal')}
                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-primary focus:ring-2 focus:ring-orange-100 transition-all" />
                 </div>
@@ -129,12 +128,12 @@ export default function Register() {
 
           {step === 2 && (
             <>
-              <h2 className="text-lg font-bold text-slate-800">Profilul tău financiar 🧠</h2>
+              <h2 className="text-lg font-bold text-slate-800">Profilul tău financiar</h2>
 
               {/* Main goal */}
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
-                  <Target size={15} className="text-primary" /> Care e obiectivul tău principal?
+                   Care e obiectivul tău principal?
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {GOAL_OPTIONS.map(g => (
@@ -154,7 +153,7 @@ export default function Register() {
               {/* Financial values */}
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
-                  <Heart size={15} className="text-pink-500" /> Ce valorifici? (alege mai multe)
+                  Ce valorifici? (alege mai multe)
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {VALUES_OPTIONS.map(v => (
@@ -173,7 +172,7 @@ export default function Register() {
               {/* Stress triggers */}
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
-                  <Zap size={15} className="text-yellow-500" /> Ce te face să cheltuiești impulsiv?
+                  Ce te face să cheltuiești impulsiv?
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {TRIGGER_OPTIONS.map(t => (
@@ -192,7 +191,7 @@ export default function Register() {
               {/* Strict level */}
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
-                  <Shield size={15} className="text-primary" /> Cât de strict vrei să fii? {' '}
+                  Cât de strict vrei să fii? {' '}
                   <span className="text-primary font-semibold">{form.strict_level}/5</span>
                 </label>
                 <input type="range" min={1} max={5} value={form.strict_level}
@@ -213,7 +212,7 @@ export default function Register() {
                 </button>
                 <button type="submit" disabled={loading}
                   className="flex-1 py-3 bg-primary hover:bg-primary-hover text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg disabled:opacity-50">
-                  {loading ? 'Se creează...' : 'Creează cont 🚀'}
+                  {loading ? 'Se creează...' : 'Creează cont'}
                 </button>
               </div>
             </>
