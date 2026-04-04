@@ -91,8 +91,8 @@ export default function Transactions() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between animate-fade-up">
-        <div>
+      <div className="flex items-center justify-center animate-fade-up">
+        <div className="text-center">
           <h1 className="text-2xl font-bold text-slate-800">Tranzacții</h1>
           <p className="text-dim mt-1">{transactions.length} tranzacții înregistrate</p>
         </div>
