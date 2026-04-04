@@ -4,7 +4,7 @@ import api from '../services/api'
 import {
   Flame, TrendingDown, TrendingUp, Wallet, AlertTriangle,
   Clock, Check, X as XIcon, Zap, ShieldCheck, Brain, Newspaper, TrendingDown as TrendDown,
-  LineChart as LineChartIcon, UserCircle2
+  LineChart as LineChartIcon, UserCircle2, Plus, Trash2
 } from 'lucide-react'
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
@@ -72,7 +72,7 @@ function StatCard({ icon: Icon, label, value, sub, color, delay = 0, cardClass =
 }
 
 export default function Home() {
-  const { user } = useAuth()
+  const { user, refreshCounter } = useAuth()
   const [wellbeing, setWellbeing] = useState(null)
   const [streak, setStreak] = useState(null)
   const [summary, setSummary] = useState(null)
@@ -82,13 +82,17 @@ export default function Home() {
   const [transactions, setTransactions] = useState([])
   const [allTx, setAllTx] = useState([])
   const [worldInsights, setWorldInsights] = useState(null)
+  const [customEvents, setCustomEvents] = useState([])
+  const [showAddNews, setShowAddNews] = useState(false)
+  const [addNewsForm, setAddNewsForm] = useState({ title: '', source: '', url: '', impact: 'neutral', category: 'global', financial_tip: '' })
+  const [addingNews, setAddingNews] = useState(false)
   const [personality, setPersonality] = useState(null)
   const [forecast, setForecast] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     loadData()
-  }, [])
+  }, [refreshCounter])
 
   const loadData = async () => {
     try {
@@ -112,6 +116,7 @@ export default function Home() {
       setTransactions(tx.data)
       setAllTx(all.data)
       setWorldInsights(wi.data)
+      setCustomEvents(wi.data.custom_events || [])
     } catch (err) {
       console.error('Failed to load dashboard:', err)
     } finally {
@@ -138,6 +143,29 @@ export default function Home() {
     } catch (err) {
       console.error(err)
     }
+  }
+
+  const addCustomNews = async (e) => {
+    e.preventDefault()
+    setAddingNews(true)
+    try {
+      await api.post('/world-events/custom', addNewsForm)
+      const { data } = await api.get('/world-events/insights')
+      setWorldInsights(data)
+      setCustomEvents(data.custom_events || [])
+      setShowAddNews(false)
+      setAddNewsForm({ title: '', source: '', url: '', impact: 'neutral', category: 'global', financial_tip: '' })
+    } catch (err) { console.error(err) }
+    finally { setAddingNews(false) }
+  }
+
+  const deleteCustomNews = async (idx) => {
+    try {
+      await api.delete(`/world-events/custom/${idx}`)
+      const { data } = await api.get('/world-events/insights')
+      setWorldInsights(data)
+      setCustomEvents(data.custom_events || [])
+    } catch (err) { console.error(err) }
   }
 
   if (loading) {
@@ -424,9 +452,44 @@ export default function Home() {
               }`}>
                 Context {worldInsights.overall_context}
               </span>
+              <button
+                onClick={() => setShowAddNews(true)}
+                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200 hover:bg-indigo-100 transition-colors"
+              >
+                <Plus size={13} /> Adaugă știre
+              </button>
             </div>
           </div>
           <p className="text-sm text-dim mb-5">{worldInsights.summary}</p>
+
+          {/* Custom events */}
+          {customEvents.length > 0 && (
+            <div className="mb-5 space-y-3">
+              <p className="text-xs font-bold text-indigo-600 uppercase tracking-wide">Știri adăugate de tine</p>
+              {customEvents.map((ev) => (
+                <div key={ev.idx} className={`rounded-2xl px-5 py-4 border flex items-start gap-4 ${
+                  ev.impact === 'negative' ? 'bg-red-50 border-red-100' :
+                  ev.impact === 'positive' ? 'bg-emerald-50 border-emerald-100' :
+                  'bg-indigo-50 border-indigo-100'
+                }`}>
+                  <span className="text-lg shrink-0 mt-0.5">
+                    {ev.impact === 'negative' ? '📉' : ev.impact === 'positive' ? '📈' : '📰'}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <p className="text-sm font-bold text-slate-700">{ev.title}</p>
+                      <button onClick={() => deleteCustomNews(ev.idx)} className="shrink-0 p-1 rounded-lg hover:bg-red-100 text-red-400 hover:text-red-600 transition-colors">
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                    {ev.financial_tip && <p className="text-sm text-slate-600">{ev.financial_tip}</p>}
+                    <p className="text-xs text-dim mt-1">{ev.source}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
           {worldInsights.personalized_tips?.length > 0 && (
             <div className="space-y-6">
               {worldInsights.personalized_tips.map((tip, i) => (
@@ -453,6 +516,66 @@ export default function Home() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Modal: Adaugă știre custom */}
+      {showAddNews && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.5)' }}>
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-800">Adaugă știre personalizată</h3>
+              <button onClick={() => setShowAddNews(false)} className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"><XIcon size={18} /></button>
+            </div>
+            <form onSubmit={addCustomNews} className="space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Titlu *</label>
+                <input required value={addNewsForm.title} onChange={e => setAddNewsForm(f => ({ ...f, title: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400" placeholder="ex: Prețul benzinei crește cu 10%" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Sursă</label>
+                  <input value={addNewsForm.source} onChange={e => setAddNewsForm(f => ({ ...f, source: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400" placeholder="ex: Digi24" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">Impact</label>
+                  <select value={addNewsForm.impact} onChange={e => setAddNewsForm(f => ({ ...f, impact: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 bg-white">
+                    <option value="positive">📈 Pozitiv</option>
+                    <option value="negative">📉 Negativ</option>
+                    <option value="neutral">📊 Neutru</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Categorie</label>
+                <select value={addNewsForm.category} onChange={e => setAddNewsForm(f => ({ ...f, category: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 bg-white">
+                  <option value="global">Global</option>
+                  <option value="bnr">Politică monetară</option>
+                  <option value="inflatie">Inflație</option>
+                  <option value="energie">Energie</option>
+                  <option value="job">Piața muncii</option>
+                  <option value="retail">Retail & Oferte</option>
+                  <option value="valuta">Curs valutar</option>
+                  <option value="crypto">Crypto</option>
+                  <option value="bursa">Bursă</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Sfat financiar</label>
+                <textarea value={addNewsForm.financial_tip} onChange={e => setAddNewsForm(f => ({ ...f, financial_tip: e.target.value }))}
+                  rows={2} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400 resize-none"
+                  placeholder="Ce ar trebui să facă utilizatorul în legătură cu această știre?" />
+              </div>
+              <button type="submit" disabled={addingNews}
+                className="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-50">
+                {addingNews ? 'Se adaugă...' : '+ Adaugă știre'}
+              </button>
+            </form>
+          </div>
         </div>
       )}
 

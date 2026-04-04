@@ -1,12 +1,27 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+import asyncio
 
 from app.database import engine, Base
 from app.routers import auth, transactions, budget, wellbeing, coach, habits, simulate, ml_insights, fomo, mood_followup, world_events
+from app.routers.world_events import background_refresh_loop
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Paylo API", version="1.0.0", description="Paylo — AI coach for financial wellbeing")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(background_refresh_loop())
+    yield
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+
+
+app = FastAPI(title="Paylo API", version="1.0.0", description="Paylo the AI coach for financial wellbeing", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

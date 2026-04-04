@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import api from '../services/api'
 import { Plus, X } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 import {
   ScatterChart, Scatter, XAxis, YAxis, ZAxis, CartesianGrid,
   Tooltip, Legend, ResponsiveContainer
@@ -31,6 +32,7 @@ const TOOLTIP_STYLE = {
 }
 
 export default function Transactions() {
+  const { triggerRefresh } = useAuth()
   const [transactions, setTransactions] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -64,6 +66,7 @@ export default function Transactions() {
       setShowForm(false)
       setForm({ description: '', amount: '', category: '', mood: '', is_planned: true, force_now: false })
       load()
+      triggerRefresh()
     } catch (err) { console.error(err) }
     finally { setSubmitting(false) }
   }

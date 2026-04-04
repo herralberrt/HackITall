@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import Optional
 import httpx
+import asyncio
 from datetime import datetime, timedelta
+from pydantic import BaseModel
 
 from app.database import get_db
 from app.models.models import User, Transaction, CategoryType
@@ -14,6 +16,9 @@ router = APIRouter()
 # Cache simplu în memorie — re-fetch la fiecare 30 minute
 _cache: dict = {"data": None, "fetched_at": None}
 CACHE_MINUTES = 30
+
+# Știri custom adăugate manual
+_custom_events: list = []
 
 # ── Fallback știri hardcodate (România, Aprilie 2026) ──────────────────────
 FALLBACK_EVENTS = [
@@ -102,6 +107,15 @@ CATEGORY_LABELS = {
 }
 
 
+class CustomEventIn(BaseModel):
+    title: str
+    source: str = "Custom"
+    url: str = ""
+    impact: str = "neutral"
+    category: str = "global"
+    financial_tip: str = ""
+
+
 async def _fetch_from_newsapi() -> list:
     """Fetch știri financiare globale de la NewsAPI.org."""
     if not settings.NEWS_API_KEY:
@@ -135,6 +149,31 @@ async def _fetch_from_newsapi() -> list:
             ]
     except Exception:
         return []
+
+
+async def _do_refresh():
+    """Actualizează cache-ul cu știri live de la NewsAPI."""
+    global _cache
+    live = await _fetch_from_newsapi()
+    _cache = {"data": FALLBACK_EVENTS + live, "fetched_at": datetime.utcnow()}
+
+
+async def background_refresh_loop():
+    """Task de fundal — refresh automat la fiecare 30 de minute."""
+    # Prima rulare imediată la pornire
+    await _do_refresh()
+    while True:
+        await asyncio.sleep(CACHE_MINUTES * 60)
+        try:
+            await _do_refresh()
+        except Exception:
+            pass
+
+
+def _get_current_events() -> list:
+    """Returnează lista completă de evenimente (cache + custom)."""
+    base = _cache["data"] if _cache["data"] is not None else FALLBACK_EVENTS
+    return base + _custom_events
 
 
 def _get_personalized_tips(events: list, user: User, spending_categories: list) -> list:
@@ -241,21 +280,8 @@ async def get_world_events(
     current_user: User = Depends(get_current_user),
 ):
     """Returnează știrile financiare curente (local România + global live)."""
-    global _cache
     now = datetime.utcnow()
-
-    # Verifică cache
-    if (
-        _cache["data"] is not None
-        and _cache["fetched_at"] is not None
-        and (now - _cache["fetched_at"]) < timedelta(minutes=CACHE_MINUTES)
-    ):
-        events = _cache["data"]
-    else:
-        live = await _fetch_from_newsapi()
-        # Combină: știri locale hardcodate (România) + știri globale live
-        events = FALLBACK_EVENTS + live
-        _cache = {"data": events, "fetched_at": now}
+    events = _get_current_events()
 
     return {
         "events": [
@@ -263,11 +289,12 @@ async def get_world_events(
                 **ev,
                 "impact_icon": IMPACT_ICONS.get(ev.get("impact", "neutral"), "📊"),
                 "category_label": CATEGORY_LABELS.get(ev.get("category", ""), ev.get("category", "Global")),
+                "is_custom": ev.get("is_custom", False),
             }
             for ev in events
         ],
         "source": "live+local" if settings.NEWS_API_KEY else "local",
-        "updated_at": now.isoformat(),
+        "updated_at": (_cache["fetched_at"] or now).isoformat(),
     }
 
 
@@ -277,19 +304,7 @@ async def get_personalized_insights(
     current_user: User = Depends(get_current_user),
 ):
     """Sfaturi personalizate pe baza știrilor + profilul și cheltuielile userului."""
-    global _cache
-    now = datetime.utcnow()
-
-    if (
-        _cache["data"] is not None
-        and _cache["fetched_at"] is not None
-        and (now - _cache["fetched_at"]) < timedelta(minutes=CACHE_MINUTES)
-    ):
-        events = _cache["data"]
-    else:
-        live = await _fetch_from_newsapi()
-        events = FALLBACK_EVENTS + live
-        _cache = {"data": events, "fetched_at": now}
+    events = _get_current_events()
 
     # Categoriile pe care userul cheltuiește efectiv
     user_txs = db.query(Transaction).filter(
@@ -314,7 +329,50 @@ async def get_personalized_insights(
         "overall_context": overall,
         "summary": f"Din {len(events)} știri financiare recente: {positive_count} pozitive, {negative_count} negative.",
         "personalized_tips": tips,
+        "custom_events": [
+            {"idx": i, **ev} for i, ev in enumerate(_custom_events)
+        ],
         "fomo_alert": current_user.fomo_type == "intense" and any(
             ev.get("category") == "retail" for ev in events
         ),
     }
+
+
+@router.get("/custom")
+def list_custom_events(
+    current_user: User = Depends(get_current_user),
+):
+    """Listează știrile adăugate manual."""
+    return [{"idx": i, **ev} for i, ev in enumerate(_custom_events)]
+
+
+@router.post("/custom", status_code=201)
+def add_custom_event(
+    payload: CustomEventIn,
+    current_user: User = Depends(get_current_user),
+):
+    """Adaugă o știre personalizată."""
+    ev = {
+        "title": payload.title,
+        "source": payload.source or "Custom",
+        "url": payload.url or "",
+        "published_at": datetime.utcnow().strftime("%Y-%m-%d"),
+        "impact": payload.impact,
+        "category": payload.category,
+        "financial_tip": payload.financial_tip or "Știre adăugată manual.",
+        "is_custom": True,
+    }
+    _custom_events.append(ev)
+    return {"idx": len(_custom_events) - 1, **ev}
+
+
+@router.delete("/custom/{idx}", status_code=200)
+def delete_custom_event(
+    idx: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Șterge o știre personalizată după index."""
+    if idx < 0 or idx >= len(_custom_events):
+        raise HTTPException(status_code=404, detail="Index invalid")
+    removed = _custom_events.pop(idx)
+    return {"deleted": removed["title"]}

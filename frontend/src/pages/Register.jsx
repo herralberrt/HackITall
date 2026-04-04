@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Eye, EyeOff, Target, Heart, Zap, Shield } from 'lucide-react'
-import robotImg from '../assets/robot.png'
+import robotImg from '../assets/paylo-logo.png'
 
 const GOAL_OPTIONS = [
   { value: 'save_more', label: '💰 Economisesc mai mult', desc: 'Vreau să pun bani deoparte' },

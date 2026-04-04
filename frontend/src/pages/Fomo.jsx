@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { ChevronRight, ArrowRight, RotateCcw } from 'lucide-react'
-import robotImg from '../assets/robot.png'
+import robotImg from '../assets/paylo-logo.png'
 
 const PROFILE_COLORS = {
   rational: { bg: 'bg-emerald-50', border: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-700', bar: '#10B981', progress: 'bg-emerald-400' },

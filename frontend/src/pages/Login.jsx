@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { Eye, EyeOff } from 'lucide-react'
-import robotImg from '../assets/robot.png'
+import robotImg from '../assets/paylo-logo.png'
 
 export default function Login() {
   const { login } = useAuth()

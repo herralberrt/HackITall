@@ -5,7 +5,7 @@ import {
   LayoutDashboard, CreditCard, PiggyBank, TrendingUp,
   Bot, LogOut, Sun, Moon
 } from 'lucide-react'
-import robotImg from '../assets/robot.png'
+import robotImg from '../assets/paylo-logo.png'
 
 const NAV = [
   { path: '/', icon: LayoutDashboard, label: 'Dashboard', end: true },

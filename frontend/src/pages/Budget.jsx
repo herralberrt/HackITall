@@ -22,7 +22,7 @@ const CAT_ICONS = {
 const ALL_CATS = Object.keys(CAT_LABELS)
 
 export default function Budget() {
-  const { user, updateUser } = useAuth()
+  const { user, updateUser, refreshCounter } = useAuth()
   const [summary, setSummary] = useState(null)
   const [budgets, setBudgets] = useState([])
   const [history, setHistory] = useState({})
@@ -36,7 +36,7 @@ export default function Budget() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
-  useEffect(() => { loadData() }, [])
+  useEffect(() => { loadData() }, [refreshCounter])
 
   const loadData = async () => {
     try {

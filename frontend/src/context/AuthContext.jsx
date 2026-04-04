@@ -8,6 +8,9 @@ export function AuthProvider({ children }) {
     try { return JSON.parse(localStorage.getItem('user')) } catch { return null }
   })
   const [loading, setLoading] = useState(!localStorage.getItem('token'))
+  const [refreshCounter, setRefreshCounter] = useState(0)
+
+  const triggerRefresh = () => setRefreshCounter(n => n + 1)
 
   // Auto-login as demo user if no token exists
   useEffect(() => {
@@ -73,7 +76,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, refreshCounter, triggerRefresh }}>
       {children}
     </AuthContext.Provider>
   )
