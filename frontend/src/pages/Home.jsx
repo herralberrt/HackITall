@@ -152,21 +152,21 @@ export default function Home() {
   const topCats = Object.entries(scatterByCat).sort((a, b) => b[1].length - a[1].length).slice(0, 5)
 
   return (
-    <div className="space-y-6">
+    <div>
       {/* Header */}
-      <div className="animate-fade-up">
-        <h1 className="text-2xl font-bold">
+      <div className="animate-fade-up text-center py-6">
+        <h1 className="text-3xl font-bold">
           <span className="gradient-heading">Bine ai revenit,&nbsp;</span>
-          <span style={{ color: 'var(--foreground)' }}>{user?.full_name?.split(' ')[0] || 'Alex'}! 👋</span>
+          <span style={{ color: 'var(--foreground)' }}>{user?.full_name?.split(' ')[0] || 'Alex'}!</span>
         </h1>
-        <p className="text-dim mt-1">
+        <p className="text-dim mt-3 text-base">
           {new Date().toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
         </p>
       </div>
 
       {/* Pending Transactions (24h Enforcer) */}
       {pending.length > 0 && (
-        <div className="glass-card animate-fade-up border-amber-200 bg-amber-50" style={{ animationDelay: '50ms' }}>
+        <div className="glass-card animate-fade-up border-amber-200 bg-amber-50" style={{ animationDelay: '50ms', marginTop: '3rem' }}>
           <div className="flex items-center gap-2 mb-4">
             <Clock size={20} className="text-warning" />
             <h3 className="font-semibold text-amber-800">24h Enforcer — Cheltuieli în așteptare</h3>
@@ -198,7 +198,7 @@ export default function Home() {
       )}
 
       {/* Stats Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6" style={{ marginTop: '3rem' }}>
         {/* Wellbeing Score */}
         <div className="glass-card card-orange animate-fade-up" style={{ animationDelay: '100ms' }}>
           <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
@@ -277,7 +277,7 @@ export default function Home() {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" style={{ marginTop: '3rem' }}>
         {/* Category Pie */}
         <div className="glass-card animate-fade-up" style={{ animationDelay: '400ms' }}>
           <h3 className="text-sm font-semibold text-slate-700 mb-4">Cheltuieli pe categorii</h3>
@@ -337,7 +337,7 @@ export default function Home() {
 
       {/* Scatter Chart — Spending patterns */}
       {topCats.length > 0 && (
-        <div className="glass-card animate-fade-up" style={{ animationDelay: '550ms' }}>
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '550ms', marginTop: '3rem' }}>
           <h3 className="text-sm font-semibold text-slate-700 mb-1 flex items-center gap-2">
             <Brain size={16} className="text-violet-500" /> Pattern cheltuieli — Zi vs. Sumă
           </h3>
@@ -368,15 +368,15 @@ export default function Home() {
 
       {/* Triggers */}
       {triggers.length > 0 && (
-        <div className="glass-card animate-fade-up" style={{ animationDelay: '600ms' }}>
-          <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
-            <AlertTriangle size={16} className="text-warning" /> Spending Insights
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '600ms', marginTop: '3rem' }}>
+          <h3 className="text-base font-semibold text-slate-700 mb-8 flex items-center justify-center gap-2">
+            <AlertTriangle size={18} className="text-warning" /> Spending Insights
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="flex flex-wrap justify-center gap-5">
             {triggers.map((t, i) => (
-              <div key={i} className="bg-amber-50 rounded-xl px-4 py-3 border border-amber-100">
-                <p className="text-sm text-slate-700 font-medium">{t.message}</p>
-                <p className="text-xs text-amber-600 mt-1">
+              <div key={i} className="bg-amber-50 rounded-2xl px-6 py-5 border border-amber-100 w-full max-w-md">
+                <p className="text-sm text-slate-700 font-medium leading-relaxed break-words">{t.message}</p>
+                <p className="text-xs text-amber-600 mt-3">
                   {t.type === 'weekday_trigger' ? '📅 Pattern zilnic' :
                    t.type === 'unplanned_high' ? '⚡ Cheltuieli impulsive' :
                    t.type === 'mood_spending' ? '😔 Corelație emoțională' : '💡 Insight'}
@@ -389,10 +389,10 @@ export default function Home() {
 
       {/* World Events Insights */}
       {worldInsights && (
-        <div className="glass-card animate-fade-up" style={{ animationDelay: '650ms' }}>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-              <Newspaper size={16} className="text-indigo-500" /> Ce se întâmplă în lume — Impact financiar
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '650ms', marginTop: '3rem' }}>
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-base font-semibold text-slate-700 flex items-center gap-2">
+              <Newspaper size={18} className="text-indigo-500" /> Ce se întâmplă în lume — Impact financiar
             </h3>
             <div className="flex items-center gap-2">
               {worldInsights.fomo_alert && (
@@ -411,9 +411,9 @@ export default function Home() {
               </span>
             </div>
           </div>
-          <p className="text-xs text-dim mb-4">{worldInsights.summary}</p>
+          <p className="text-sm text-dim mb-5">{worldInsights.summary}</p>
           {worldInsights.personalized_tips?.length > 0 && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {worldInsights.personalized_tips.map((tip, i) => (
                 <div key={i} className={`rounded-2xl px-4 py-3 border flex items-start gap-3 ${
                   tip.impact === 'negative' ? 'bg-red-50 border-red-100' :
@@ -424,8 +424,8 @@ export default function Home() {
                     {tip.impact === 'negative' ? '📉' : tip.impact === 'positive' ? '📈' : '📊'}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2 mb-0.5">
-                      <p className="text-xs font-bold text-slate-700">{tip.event_title}</p>
+                    <div className="flex items-start justify-between gap-2 mb-1.5">
+                      <p className="text-sm font-bold text-slate-700">{tip.event_title}</p>
                       {tip.relevance_reason && (
                         <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500 whitespace-nowrap shrink-0">
                           {tip.relevance_reason}
@@ -442,11 +442,11 @@ export default function Home() {
       )}
 
       {/* Recent Transactions */}
-      <div className="glass-card animate-fade-up" style={{ animationDelay: '700ms' }}>
-        <h3 className="text-sm font-semibold text-slate-700 mb-4">Tranzacții recente</h3>
-        <div className="space-y-1">
+      <div className="glass-card animate-fade-up" style={{ animationDelay: '700ms', marginTop: '3rem' }}>
+        <h3 className="text-base font-semibold text-slate-700 mb-5">Tranzacții recente</h3>
+        <div className="space-y-2">
           {transactions.map(tx => (
-            <div key={tx.id} className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-slate-50 transition-colors">
+            <div key={tx.id} className="flex items-center justify-between py-4 px-4 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold"
                   style={{ background: `${CAT_COLORS[tx.category] || '#6C7080'}18`, color: CAT_COLORS[tx.category] || '#6C7080' }}>
