@@ -116,7 +116,7 @@ export default function Coach() {
                 className="p-2.5 rounded-xl transition-all disabled:opacity-20 disabled:cursor-not-allowed shrink-0 mb-0.5"
                 style={{ background: 'var(--primary)', color: 'var(--primary-foreground)' }}
               >
-                <Send size={18} />
+                <Send size={25} />
               </button>
             </div>
           </div>
