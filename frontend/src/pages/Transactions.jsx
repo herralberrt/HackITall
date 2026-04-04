@@ -115,12 +115,12 @@ export default function Transactions() {
 
       {/* Scatter Chart */}
       {topCats.length > 0 && (
-        <div className="glass-card animate-fade-up" style={{ animationDelay: '100ms' }}>
-          <h3 className="text-sm font-semibold text-slate-700 mb-1">📊 Distribuția cheltuielilor — Zi vs. Sumă</h3>
+        <div className="glass-card animate-fade-up" style={{ animationDelay: '100ms', marginBottom: '1.5rem' }}>
+          <h3 className="text-sm font-semibold text-slate-700 mb-1">Distribuția cheltuielilor — Zi vs. Sumă</h3>
           <p className="text-xs text-dim mb-4">Fiecare punct = o tranzacție. Identifică zilele cu cheltuieli mari.</p>
           <ResponsiveContainer width="100%" height={240}>
             <ScatterChart>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#CBD5E1" />
               <XAxis type="number" dataKey="x" name="Ziua lunii" domain={[1, 31]}
                 tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis type="number" dataKey="y" name="Sumă (RON)"
@@ -139,7 +139,7 @@ export default function Transactions() {
       )}
 
       {/* Add Button */}
-      <div className="flex justify-center py-6 animate-fade-up" style={{ animationDelay: '150ms' }}>
+      <div className="flex justify-center py-8 mt-6 animate-fade-up" style={{ animationDelay: '150ms' }}>
         <button onClick={() => setShowForm(true)}
           className="flex items-center gap-3 px-10 py-4 bg-primary hover:bg-primary-hover text-white font-semibold rounded-2xl transition-all shadow-md hover:shadow-lg text-base">
           <Plus size={20} /> Adaugă tranzacție
@@ -147,7 +147,7 @@ export default function Transactions() {
       </div>
 
       {/* Filter */}
-      <div className="flex gap-3 flex-wrap justify-center mt-2 mb-4 animate-fade-up" style={{ animationDelay: '200ms' }}>
+      <div className="flex gap-3 flex-wrap justify-center mb-6 animate-fade-up" style={{ animationDelay: '200ms', marginTop: '3rem' }}>
         <button onClick={() => setFilterCat('')}
           className={`px-6 py-3 rounded-xl text-sm font-semibold transition-all ${!filterCat ? 'bg-primary text-white shadow-sm' : 'bg-white text-dim hover:text-slate-700 border border-slate-200'}`}>
           Toate
@@ -162,7 +162,7 @@ export default function Transactions() {
       </div>
 
       {/* Transaction List */}
-      <div className="glass-card animate-fade-up" style={{ animationDelay: '250ms' }}>
+      <div className="glass-card animate-fade-up" style={{ animationDelay: '250ms', marginTop: '1.5rem' }}>
         <div className="divide-y divide-slate-100">
           {filtered.map(tx => (
             <div key={tx.id} className="flex items-center justify-between py-6 px-6 hover:bg-slate-50 transition-colors first:rounded-t-xl last:rounded-b-xl">
@@ -207,7 +207,7 @@ export default function Transactions() {
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setShowForm(false)} />
-          <form onSubmit={submit} className="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg space-y-6 z-10 animate-fade-up p-8 border border-slate-100">
+          <form onSubmit={submit} className="relative bg-white rounded-3xl shadow-2xl w-full max-w-xl space-y-6 z-10 animate-fade-up border border-slate-100" style={{ padding: '3rem' }}>
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-bold text-slate-800">Adaugă tranzacție</h3>
               <button type="button" onClick={() => setShowForm(false)} className="text-dim hover:text-slate-700 p-2 hover:bg-slate-100 rounded-xl transition-all"><X size={20} /></button>
