@@ -9,7 +9,7 @@ click==8.3.2
 cryptography==46.0.6
 distro==1.9.0
 dnspython==2.8.0
-ecdsa==0.19.2
+ecdsa>=0.18.0
 email-validator==2.3.0
 fastapi==0.115.12
 google-auth==2.49.1
@@ -29,7 +29,7 @@ openai==1.78.0
 pandas==2.2.3
 passlib==1.7.4
 psycopg2-binary==2.9.10
-pyasn1==0.6.3
+pyasn1>=0.4.8
 pyasn1_modules==0.4.2
 pycparser==3.0
 pydantic==2.11.3
@@ -37,7 +37,7 @@ pydantic-settings==2.9.1
 pydantic_core==2.33.1
 python-dateutil==2.9.0.post0
 python-dotenv==1.1.0
-python-jose==3.4.0
+python-jose[cryptography]==3.3.0
 python-multipart==0.0.20
 pytz==2026.1.post1
 PyYAML==6.0.3
