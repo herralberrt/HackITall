@@ -160,7 +160,7 @@ export default function Layout() {
 
       {/* Main content */}
       <main className="flex-1 min-w-0 overflow-x-hidden">
-        <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+        <div className="p-6 lg:p-10 xl:p-12 w-full">
           <Outlet />
         </div>
       </main>
