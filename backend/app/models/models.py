@@ -35,6 +35,12 @@ class User(Base):
     full_name = Column(String, nullable=False)
     monthly_budget = Column(Float, default=3000.0)
     savings_goal = Column(Float, default=500.0)
+    # Onboarding values (Paylo feature)
+    financial_values = Column(Text, nullable=True)       # ex: "familie, calatorii, siguranta"
+    stress_triggers = Column(Text, nullable=True)         # ex: "oboseala, certuri, deadline-uri"
+    main_goal = Column(String, nullable=True)             # ex: "economisire", "reducere datorii", "fond urgenta"
+    # Progressive impulse tax (1=5%, 2=10%, 3=15%, 4=20%, 5=25%)
+    strict_level = Column(Integer, default=3)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     transactions = relationship("Transaction", back_populates="owner")

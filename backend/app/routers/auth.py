@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr
+from typing import Optional
 
 from app.database import get_db
 from app.models.models import User, HabitStreak
@@ -20,6 +21,10 @@ class UserCreate(BaseModel):
     full_name: str
     monthly_budget: float = 3000.0
     savings_goal: float = 500.0
+    financial_values: Optional[str] = None
+    stress_triggers: Optional[str] = None
+    main_goal: Optional[str] = None
+    strict_level: int = 3
 
 
 class UserOut(BaseModel):
@@ -28,6 +33,10 @@ class UserOut(BaseModel):
     full_name: str
     monthly_budget: float
     savings_goal: float
+    financial_values: Optional[str] = None
+    stress_triggers: Optional[str] = None
+    main_goal: Optional[str] = None
+    strict_level: int = 3
 
     class Config:
         from_attributes = True
@@ -52,6 +61,10 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
         full_name=user_data.full_name,
         monthly_budget=user_data.monthly_budget,
         savings_goal=user_data.savings_goal,
+        financial_values=user_data.financial_values,
+        stress_triggers=user_data.stress_triggers,
+        main_goal=user_data.main_goal,
+        strict_level=user_data.strict_level,
     )
     db.add(user)
     db.commit()
@@ -91,6 +104,39 @@ def update_budget(
     current_user.savings_goal = savings_goal
     db.commit()
     return {"message": "Budget updated"}
+
+
+class OnboardingUpdate(BaseModel):
+    financial_values: Optional[str] = None
+    stress_triggers: Optional[str] = None
+    main_goal: Optional[str] = None
+    strict_level: Optional[int] = None
+    monthly_budget: Optional[float] = None
+    savings_goal: Optional[float] = None
+
+
+@router.put("/me/onboarding", response_model=UserOut)
+def update_onboarding(
+    data: OnboardingUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Actualizează profilul complet: valori financiare, triggers, goal, nivel strictness."""
+    if data.financial_values is not None:
+        current_user.financial_values = data.financial_values
+    if data.stress_triggers is not None:
+        current_user.stress_triggers = data.stress_triggers
+    if data.main_goal is not None:
+        current_user.main_goal = data.main_goal
+    if data.strict_level is not None:
+        current_user.strict_level = max(1, min(5, data.strict_level))
+    if data.monthly_budget is not None:
+        current_user.monthly_budget = data.monthly_budget
+    if data.savings_goal is not None:
+        current_user.savings_goal = data.savings_goal
+    db.commit()
+    db.refresh(current_user)
+    return current_user
 
 
 @router.post("/demo", response_model=Token)

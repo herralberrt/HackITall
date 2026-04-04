@@ -343,6 +343,10 @@ def seed():
         full_name="Alex Popescu",
         monthly_budget=4500.0,
         savings_goal=800.0,
+        financial_values="familie, calatorii, siguranta financiara",
+        stress_triggers="oboseala, deadline-uri la munca, certuri",
+        main_goal="fond urgenta",
+        strict_level=3,
     )
     db.add(user)
     db.commit()

@@ -11,7 +11,8 @@ from app.ml.models import categorize_transaction
 
 router = APIRouter()
 
-TEMPTATION_BUNDLING_RATE = 0.15  # 15% din cheltuiala neplanificata -> economii
+# Progressive impulse tax rates based on user strict_level (1-5)
+STRICT_LEVEL_RATES = {1: 0.05, 2: 0.10, 3: 0.15, 4: 0.20, 5: 0.25}
 ENFORCER_THRESHOLD = 50.0  # RON prag pentru 24h enforcer
 
 
@@ -55,10 +56,11 @@ def create_transaction(
         is_pending = True
         pending_until = datetime.now(timezone.utc) + timedelta(hours=24)
 
-    # Temptation Bundling: pentru cheltuieli neplanificate, auto-save 15%
+    # Progressive Impulse Tax: rata depinde de strict_level-ul userului
     bundled_savings = 0.0
+    tax_rate = STRICT_LEVEL_RATES.get(current_user.strict_level, 0.15)
     if not data.is_planned and not is_pending:
-        bundled_savings = round(data.amount * TEMPTATION_BUNDLING_RATE, 2)
+        bundled_savings = round(data.amount * tax_rate, 2)
 
     transaction = Transaction(
         user_id=current_user.id,
@@ -87,7 +89,8 @@ def create_transaction(
         "status": "created",
         "transaction": TransactionOut.model_validate(transaction),
         "bundled_savings": bundled_savings,
-        "message": f"Economii auto-adăugate: {bundled_savings} RON (Temptation Bundling)" if bundled_savings > 0 else None,
+        "tax_rate_pct": int(tax_rate * 100),
+        "message": f"Paylo a rezervat {bundled_savings} RON ({int(tax_rate*100)}%) din cheltuiala impulsivă spre economii." if bundled_savings > 0 else None,
     }
 
 
@@ -139,9 +142,10 @@ def confirm_pending(
 
     if confirm:
         tx.is_pending = False
-        tx.bundled_savings = round(tx.amount * TEMPTATION_BUNDLING_RATE, 2)
+        tax_rate = STRICT_LEVEL_RATES.get(current_user.strict_level, 0.15)
+        tx.bundled_savings = round(tx.amount * tax_rate, 2)
         db.commit()
-        return {"status": "confirmed", "bundled_savings": tx.bundled_savings}
+        return {"status": "confirmed", "bundled_savings": tx.bundled_savings, "tax_rate_pct": int(tax_rate * 100)}
     else:
         db.delete(tx)
         db.commit()
