@@ -168,18 +168,17 @@ def get_summary(
     month = month or now.month
     year = year or now.year
 
-    transactions = (
+    filtered = (
         db.query(Transaction)
         .filter(
             Transaction.user_id == current_user.id,
             Transaction.is_pending == False,
-            Transaction.date <= datetime(now.year, now.month, now.day, 23, 59, 59),
         )
         .all()
     )
 
     filtered = [
-        t for t in transactions
+        t for t in filtered
         if t.date.month == month and t.date.year == year
     ]
 

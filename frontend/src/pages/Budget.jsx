@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
-import { PiggyBank, AlertCircle, Settings, TrendingUp, TrendingDown, Check, X as XIcon, RefreshCw, Plus, Pause, Play, Trash2 } from 'lucide-react'
+import { PiggyBank, AlertCircle, Settings, TrendingUp, TrendingDown, Check, X as XIcon, RefreshCw, Plus, Pause, Play, Trash2, UtensilsCrossed, Home, Car, Clapperboard, HeartPulse, ShoppingBag, Zap, Landmark, Package } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 
 const CAT_COLORS = {
@@ -14,9 +14,9 @@ const CAT_LABELS = {
   entertainment: 'Divertisment', health: 'Sănătate', shopping: 'Cumpărături',
   utilities: 'Utilități', savings: 'Economii', other: 'Altele',
 }
-const CAT_ICONS = {
-  food: '🍕', rent: '🏠', transport: '🚗', entertainment: '🎬',
-  health: '💊', shopping: '🛍️', utilities: '💡', savings: '💰', other: '📦',
+const CAT_ICON_COMPONENTS = {
+  food: UtensilsCrossed, rent: Home, transport: Car, entertainment: Clapperboard,
+  health: HeartPulse, shopping: ShoppingBag, utilities: Zap, savings: Landmark, other: Package,
 }
 
 const ALL_CATS = Object.keys(CAT_LABELS)
@@ -150,9 +150,9 @@ export default function Budget() {
   const h = (field) => history[field] || { increases: 0, decreases: 0 }
 
   return (
-    <div className="space-y-6">
-      <div className="animate-fade-up flex items-start justify-between">
-        <div>
+    <div className="space-y-10">
+      <div className="animate-fade-up flex flex-col items-center gap-3">
+        <div className="text-center">
           <h1 className="text-2xl font-bold" style={{ color: 'var(--foreground)' }}>Buget</h1>
           <p className="text-dim mt-1">
             {new Date().toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' })}
@@ -160,13 +160,14 @@ export default function Budget() {
         </div>
         <button
           onClick={openSettings}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all mt-1"
-          style={{ background: 'var(--primary)', color: 'var(--primary-foreground)' }}
+          className="flex items-center gap-3 px-10 py-4 bg-primary hover:bg-primary-hover text-white font-semibold rounded-2xl transition-all shadow-md hover:shadow-lg text-base"
         >
-          <Settings size={15} />
+          <Settings size={20} />
           Setează bugetul
         </button>
       </div>
+
+      <div className="h-12" />
 
       {/* Overview Card */}
       <div className="glass-card animate-fade-up" style={{ animationDelay: '100ms' }}>
@@ -211,6 +212,8 @@ export default function Budget() {
         </div>
       </div>
 
+      <div className="h-12" />
+
       {/* Chart */}
       {chartData.length > 0 && (
         <div className="glass-card animate-fade-up" style={{ animationDelay: '200ms' }}>
@@ -231,13 +234,15 @@ export default function Budget() {
         </div>
       )}
 
+      <div className="h-12" />
+
       {/* Category Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {categories.map((c, i) => (
           <div key={c.cat} className="glass-card animate-fade-up" style={{ animationDelay: `${300 + i * 50}ms` }}>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
-                <span className="text-2xl">{CAT_ICONS[c.cat]}</span>
+                <span className="w-8 h-8 flex items-center justify-center rounded-lg" style={{ background: 'var(--accent)', color: CAT_COLORS[c.cat] }}>{(() => { const Icon = CAT_ICON_COMPONENTS[c.cat]; return <Icon size={18} /> })()}</span>
                 <div>
                   <p className="font-semibold" style={{ color: 'var(--foreground)' }}>{CAT_LABELS[c.cat]}</p>
                   <p className="text-xs text-dim">{c.spent.toFixed(0)} / {c.limit > 0 ? `${c.limit} RON` : '—'}</p>
@@ -276,6 +281,8 @@ export default function Budget() {
         ))}
       </div>
 
+      <div className="h-12" />
+
       {/* Recurring Payments Section */}
       <div className="glass-card animate-fade-up" style={{ animationDelay: '500ms' }}>
         <div className="flex items-center justify-between mb-4">
@@ -304,7 +311,7 @@ export default function Budget() {
             {recurring.map(r => (
               <div key={r.id} className="flex items-center gap-3 p-3 rounded-xl transition-all"
                 style={{ background: 'var(--muted)', opacity: r.is_active ? 1 : 0.5 }}>
-                <span className="text-xl shrink-0">{CAT_ICONS[r.category] || '📦'}</span>
+                <span className="w-7 h-7 flex items-center justify-center rounded-lg shrink-0" style={{ background: 'var(--accent)', color: CAT_COLORS[r.category] || '#6C7080' }}>{(() => { const Icon = CAT_ICON_COMPONENTS[r.category] || Package; return <Icon size={16} /> })()}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate" style={{ color: 'var(--foreground)' }}>{r.description}</p>
                   <p className="text-xs text-dim">
@@ -341,15 +348,15 @@ export default function Budget() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
           onClick={e => { if (e.target === e.currentTarget) setShowAddRecurring(false) }}>
-          <div className="w-full max-w-md rounded-2xl shadow-2xl overflow-hidden"
+          <div className="w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden"
             style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
-            <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+            <div className="flex items-center justify-between" style={{ padding: '2rem 3rem', borderBottom: '1px solid var(--border)' }}>
               <p className="font-bold" style={{ color: 'var(--foreground)' }}>Adaugă plată recurentă</p>
               <button onClick={() => setShowAddRecurring(false)} className="p-1.5 rounded-lg" style={{ color: 'var(--muted-foreground)' }}>
                 <XIcon size={18} />
               </button>
             </div>
-            <div className="px-6 py-5 space-y-4">
+            <div className="space-y-4" style={{ padding: '2rem 3rem' }}>
               <div>
                 <label className="text-sm font-medium block mb-1" style={{ color: 'var(--foreground)' }}>Descriere</label>
                 <input
@@ -392,12 +399,12 @@ export default function Budget() {
                   style={{ background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
                 >
                   {ALL_CATS.map(cat => (
-                    <option key={cat} value={cat}>{CAT_ICONS[cat]} {CAT_LABELS[cat]}</option>
+                    <option key={cat} value={cat}>{CAT_LABELS[cat]}</option>
                   ))}
                 </select>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 px-6 py-4" style={{ borderTop: '1px solid var(--border)' }}>
+            <div className="flex items-center justify-end gap-3" style={{ padding: '1.5rem 3rem', borderTop: '1px solid var(--border)' }}>
               <button onClick={() => setShowAddRecurring(false)}
                 className="px-4 py-2 rounded-xl text-sm font-medium"
                 style={{ color: 'var(--muted-foreground)' }}>Anulează</button>
@@ -414,11 +421,11 @@ export default function Budget() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
           onClick={e => { if (e.target === e.currentTarget) setShowSettings(false) }}>
-          <div className="w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+          <div className="w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
             style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
 
             {/* Modal header */}
-            <div className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid var(--border)' }}>
+            <div className="flex items-center justify-between" style={{ padding: '2rem 3rem', borderBottom: '1px solid var(--border)' }}>
               <div className="flex items-center gap-2">
                 <Settings size={18} className="text-primary" />
                 <h2 className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>Setează bugetul</h2>
@@ -433,7 +440,7 @@ export default function Budget() {
             </div>
 
             {/* Modal body */}
-            <div className="overflow-y-auto flex-1 px-6 py-5 space-y-6">
+            <div className="overflow-y-auto flex-1 space-y-6" style={{ padding: '2rem 3rem' }}>
 
               {/* Global settings */}
               <div>
@@ -482,7 +489,7 @@ export default function Budget() {
                 <div className="space-y-3">
                   {ALL_CATS.map(cat => (
                     <div key={cat} className="flex items-center gap-3">
-                      <span className="text-xl w-7 text-center shrink-0">{CAT_ICONS[cat]}</span>
+                      <span className="w-7 h-7 flex items-center justify-center rounded-lg shrink-0" style={{ background: 'var(--accent)', color: CAT_COLORS[cat] }}>{(() => { const Icon = CAT_ICON_COMPONENTS[cat]; return <Icon size={16} /> })()}</span>
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-0.5">
                           <span className="text-sm font-medium" style={{ color: 'var(--foreground)' }}>{CAT_LABELS[cat]}</span>
@@ -507,7 +514,7 @@ export default function Budget() {
             </div>
 
             {/* Modal footer */}
-            <div className="px-6 py-4 flex items-center justify-end gap-3" style={{ borderTop: '1px solid var(--border)' }}>
+            <div className="flex items-center justify-end gap-3" style={{ padding: '1.5rem 3rem', borderTop: '1px solid var(--border)' }}>
               <button onClick={() => setShowSettings(false)}
                 className="px-4 py-2 rounded-xl text-sm font-medium transition-all"
                 style={{ color: 'var(--muted-foreground)' }}>
