@@ -10,9 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
     <title>Paylo</title>
     <script>
-      // Apply dark mode before paint to avoid flash
-      if (localStorage.getItem('paylo-theme') === 'dark' ||
-          (!localStorage.getItem('paylo-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      // Default: light mode. Apply dark only if user explicitly chose it.
+      if (localStorage.getItem('paylo-theme') === 'dark') {
         document.documentElement.classList.add('dark');
       }
     </script>
