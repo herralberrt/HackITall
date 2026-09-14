@@ -225,7 +225,7 @@ export default function Simulate() {
           <div className="h-12" />
           {/* Summary text */}
           <div className="glass-card animate-fade-up border-orange-200 bg-orange-50" style={{ animationDelay: '600ms' }}>
-            <p className="text-slate-800 font-medium">📊 {result.summary}</p>
+            <p className="text-slate-800 font-medium">{result.summary}</p>
           </div>
         </>
       )}

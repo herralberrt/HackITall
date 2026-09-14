@@ -131,7 +131,7 @@ export default function Fomo() {
 
                   {/* Tip */}
                   <div className="bg-white rounded-xl px-4 py-3 border border-slate-200">
-                    <p className="text-xs font-semibold text-primary mb-1">💡 Sfatul Paylo</p>
+                    <p className="text-xs font-semibold text-primary mb-1">Sfatul Paylo</p>
                     <p className="text-sm text-slate-700">{displayProfile.tip}</p>
                   </div>
 
@@ -216,7 +216,7 @@ export default function Fomo() {
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    {current === questions.length - 1 ? 'Vezi rezultatul 🎯' : 'Continuă'}
+                    {current === questions.length - 1 ? 'Vezi rezultatul' : 'Continuă'}
                     {current < questions.length - 1 && <ChevronRight size={16} />}
                   </>
                 )}

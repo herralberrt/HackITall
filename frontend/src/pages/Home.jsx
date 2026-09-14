@@ -273,7 +273,7 @@ export default function Home() {
           icon={Flame}
           label="Streak curent"
           value={`${streak?.current_streak || 0} zile`}
-          sub={streak?.next_milestone ? `Următor milestone: ${streak.next_milestone} zile` : '🏆 Streak maxim atins!'}
+          sub={streak?.next_milestone ? `Următor milestone: ${streak.next_milestone} zile` : 'Streak maxim atins!'}
           color="#FF6B00"
           delay={200}
           cardClass="card-orange"
@@ -433,7 +433,7 @@ export default function Home() {
             <div className="flex items-center gap-2">
               {worldInsights.fomo_alert && (
                 <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-600 border border-red-200 animate-pulse">
-                  ⚠️ FOMO Alert
+                  FOMO Alert
                 </span>
               )}
               <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${

@@ -37,7 +37,7 @@ def _generate_streak_fail_message(user: User, lost_streak: int) -> str:
         )
         return resp.text
     except Exception:
-        return f"Ai pierdut un streak de {lost_streak} zile, dar asta nu te definește. Ce s-a întâmplat azi? Mâine e o nouă șansă să reiei de la 0. 💪"
+        return f"Ai pierdut un streak de {lost_streak} zile, dar asta nu te definește. Ce s-a întâmplat azi? Mâine e o nouă șansă să reiei de la 0."
 
 
 def update_streak(user: User, db: Session) -> tuple[HabitStreak, str | None]:

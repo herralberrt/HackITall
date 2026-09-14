@@ -52,7 +52,7 @@ export default function Coach() {
         history: history.slice(0, -1),
       })
       setMessages(prev => [...prev, { role: 'ai', text: data.reply }])
-    } catch (err) {
+    } catch {
       setMessages(prev => [...prev, {
         role: 'ai',
         text: 'Scuze, am întâmpinat o eroare. Încearcă din nou.'

@@ -54,7 +54,7 @@ export default function Login() {
     setDemoLoading(demoEmail)
     try {
       await login(demoEmail, 'demo123')
-    } catch (err) {
+    } catch {
       setError('Nu s-a putut conecta la contul demo')
     } finally {
       setDemoLoading(null)

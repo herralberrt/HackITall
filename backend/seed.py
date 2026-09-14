@@ -585,7 +585,7 @@ def create_purchase_moods(db, user_id, transactions):
         purchased_at = tx.date if tx.date.tzinfo else tx.date.replace(tzinfo=timezone.utc)
         followup_due = purchased_at + timedelta(days=60)
 
-        # Dacă follow-up-ul e în trecut și avem valoare demo → marchează ca completat
+        # Dacă follow-up-ul e în trecut și avem valoare demo -> marchează ca completat
         followup_completed_at = None
         if mood_followup and followup_due <= now:
             followup_completed_at = followup_due + timedelta(days=random.randint(0, 5))
@@ -612,7 +612,7 @@ def seed():
     # ── Original demo user ────────────────────────────────────────────────
     existing = db.query(User).filter(User.email == "demo@paylo.ro").first()
     if not existing:
-        print("🌱 Seeding original demo user...")
+        print("Seeding original demo user...")
         user = User(
             email="demo@paylo.ro",
             hashed_password=get_password_hash("demo123"),
@@ -635,23 +635,23 @@ def seed():
         create_recurring_payments(db, user.id, RECURRING_DEFAULT)
         create_habit_streak(db, user.id)
         create_purchase_moods(db, user.id, txs)
-        print(f"   ✅ demo@paylo.ro / demo123 ({len(txs)} tranzacții)")
+        print(f"   demo@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
         u = db.query(User).filter(User.email == "demo@paylo.ro").first()
         if u and db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0:
             create_recurring_payments(db, u.id, RECURRING_DEFAULT)
-            print("   ✅ demo: recurring payments added")
+            print("   demo: recurring payments added")
         if u:
             s = db.query(HabitStreak).filter(HabitStreak.user_id == u.id).first()
             if s:
                 s.current_streak = 14; s.longest_streak = 21; s.total_days_on_budget = 89
                 s.last_check_date = datetime.now(timezone.utc)
                 db.commit()
-        print("⚠️  demo@paylo.ro already exists. Streak refreshed.")
+        print("demo@paylo.ro already exists. Streak refreshed.")
 
     # ── demo_good — economisitor disciplinat ──────────────────────────────
     if not db.query(User).filter(User.email == "demo_good@paylo.ro").first():
-        print("🌱 Seeding demo_good...")
+        print("Seeding demo_good...")
         u = User(
             email="demo_good@paylo.ro",
             hashed_password=get_password_hash("demo123"),
@@ -679,28 +679,28 @@ def seed():
                              total_days_on_budget=160)
         db.add(streak)
         db.commit()
-        print(f"   ✅ demo_good@paylo.ro / demo123 ({len(txs)} tranzacții)")
+        print(f"   demo_good@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
         u = db.query(User).filter(User.email == "demo_good@paylo.ro").first()
         needs_budget = db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0
         needs_recurring = db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0
         if needs_budget:
             create_budget_categories(db, u.id, BUDGET_LIMITS_GOOD)
-            print("   ✅ demo_good: budget categories added")
+            print("   demo_good: budget categories added")
         if needs_recurring:
             create_recurring_payments(db, u.id, RECURRING_GOOD)
-            print("   ✅ demo_good: recurring payments added")
+            print("   demo_good: recurring payments added")
         s = db.query(HabitStreak).filter(HabitStreak.user_id == u.id).first()
         if s:
             s.current_streak = 42; s.longest_streak = 55; s.total_days_on_budget = 160
             s.last_check_date = datetime.now(timezone.utc)
             db.commit()
         if not needs_budget and not needs_recurring:
-            print("⚠️  demo_good@paylo.ro already exists. Streak refreshed.")
+            print("demo_good@paylo.ro already exists. Streak refreshed.")
 
     # ── demo_bad — cheltuitor impulsiv ────────────────────────────────────
     if not db.query(User).filter(User.email == "demo_bad@paylo.ro").first():
-        print("🌱 Seeding demo_bad...")
+        print("Seeding demo_bad...")
         u = User(
             email="demo_bad@paylo.ro",
             hashed_password=get_password_hash("demo123"),
@@ -729,28 +729,28 @@ def seed():
         db.add(streak)
         db.commit()
         create_purchase_moods(db, u.id, txs)
-        print(f"   ✅ demo_bad@paylo.ro / demo123 ({len(txs)} tranzacții)")
+        print(f"   demo_bad@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
         u = db.query(User).filter(User.email == "demo_bad@paylo.ro").first()
         needs_budget = db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0
         needs_recurring = db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0
         if needs_budget:
             create_budget_categories(db, u.id, BUDGET_LIMITS_BAD)
-            print("   ✅ demo_bad: budget categories added")
+            print("   demo_bad: budget categories added")
         if needs_recurring:
             create_recurring_payments(db, u.id, RECURRING_BAD)
-            print("   ✅ demo_bad: recurring payments added")
+            print("   demo_bad: recurring payments added")
         s = db.query(HabitStreak).filter(HabitStreak.user_id == u.id).first()
         if s:
             s.current_streak = 1; s.longest_streak = 4; s.total_days_on_budget = 12
             s.last_check_date = datetime.now(timezone.utc)
             db.commit()
         if not needs_budget and not needs_recurring:
-            print("⚠️  demo_bad@paylo.ro already exists. Streak refreshed.")
+            print("demo_bad@paylo.ro already exists. Streak refreshed.")
 
     # ── demo_neutral — cheltuitor mediu ───────────────────────────────────
     if not db.query(User).filter(User.email == "demo_neutral@paylo.ro").first():
-        print("🌱 Seeding demo_neutral...")
+        print("Seeding demo_neutral...")
         u = User(
             email="demo_neutral@paylo.ro",
             hashed_password=get_password_hash("demo123"),
@@ -778,31 +778,31 @@ def seed():
                              total_days_on_budget=65)
         db.add(streak)
         db.commit()
-        print(f"   ✅ demo_neutral@paylo.ro / demo123 ({len(txs)} tranzacții)")
+        print(f"   demo_neutral@paylo.ro / demo123 ({len(txs)} tranzacții)")
     else:
         u = db.query(User).filter(User.email == "demo_neutral@paylo.ro").first()
         needs_budget = db.query(BudgetCategory).filter(BudgetCategory.user_id == u.id).count() == 0
         needs_recurring = db.query(RecurringPayment).filter(RecurringPayment.user_id == u.id).count() == 0
         if needs_budget:
             create_budget_categories(db, u.id, BUDGET_LIMITS_NEUTRAL)
-            print("   ✅ demo_neutral: budget categories added")
+            print("   demo_neutral: budget categories added")
         if needs_recurring:
             create_recurring_payments(db, u.id, RECURRING_NEUTRAL)
-            print("   ✅ demo_neutral: recurring payments added")
+            print("   demo_neutral: recurring payments added")
         s = db.query(HabitStreak).filter(HabitStreak.user_id == u.id).first()
         if s:
             s.current_streak = 8; s.longest_streak = 14; s.total_days_on_budget = 65
             s.last_check_date = datetime.now(timezone.utc)
             db.commit()
         if not needs_budget and not needs_recurring:
-            print("⚠️  demo_neutral@paylo.ro already exists. Streak refreshed.")
+            print("demo_neutral@paylo.ro already exists. Streak refreshed.")
 
     db.close()
-    print("\n🎉 Seed complete!")
-    print("   demo@paylo.ro       / demo123  — profil mix")
-    print("   demo_good@paylo.ro  / demo123  — economisitor disciplinat ✅")
-    print("   demo_bad@paylo.ro   / demo123  — cheltuitor impulsiv ❌")
-    print("   demo_neutral@paylo.ro / demo123 — cheltuitor mediu ⚖️")
+    print("\nSeed complete!")
+    print("   demo@paylo.ro       / demo123  - profil mix")
+    print("   demo_good@paylo.ro  / demo123  - economisitor disciplinat")
+    print("   demo_bad@paylo.ro   / demo123  - cheltuitor impulsiv")
+    print("   demo_neutral@paylo.ro / demo123 - cheltuitor mediu")
 
 
 if __name__ == "__main__":

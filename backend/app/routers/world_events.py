@@ -65,7 +65,7 @@ FALLBACK_EVENTS = [
         "published_at": "2026-04-04",
         "impact": "neutral",
         "category": "retail",
-        "financial_tip": "Reducerile mari activează FOMO. Înainte să cumperi, întreabă-te: 'Aș cumpăra asta la preț normal?' Dacă nu → skip.",
+        "financial_tip": "Reducerile mari activează FOMO. Înainte să cumperi, întreabă-te: 'Aș cumpăra asta la preț normal?' Dacă nu, renunță.",
     },
     {
         "title": "Cursul EUR/RON atinge 5.12 — cel mai ridicat din 2025",
@@ -179,7 +179,7 @@ def _get_current_events() -> list:
 def _get_personalized_tips(events: list, user: User, spending_categories: list) -> list:
     """Scorează și filtrează știrile după profilul și cheltuielile reale ale userului."""
 
-    # Mapare: categoria cheltuielii → categorii de știri relevante
+    # Mapare: categoria cheltuielii -> categorii de stiri relevante
     CAT_RELEVANCE = {
         "food":          ["inflatie", "retail", "global"],
         "rent":          ["imobiliare", "bnr", "inflatie", "taxe"],
@@ -235,7 +235,7 @@ def _get_personalized_tips(events: list, user: User, spending_categories: list) 
         if cat == "energie" and "utilities" in spending_categories:
             tip_text += " Tu cheltuiești deja pe utilități — mărește bugetul pentru această categorie."
         if cat == "retail" and user.fomo_type == "intense":
-            tip_text = "⚠️ FOMO Alert: " + tip_text
+            tip_text = "FOMO Alert: " + tip_text
         if cat == "inflatie" and user.main_goal == "save_more":
             tip_text += " Cu inflația în mișcare, economiile în depozit cu dobândă fixă te protejează."
         if cat == "bnr" and "savings" in spending_categories:

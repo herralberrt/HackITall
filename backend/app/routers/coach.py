@@ -131,10 +131,10 @@ def build_events_context() -> str:
 
     ctx = "\n\nContext economic actual (România) — Știri financiare recente:"
     for ev in events[:8]:  # max 8 news items
-        impact_label = {"positive": "📈 Pozitiv", "negative": "📉 Negativ", "neutral": "📊 Neutru"}.get(ev.get("impact", "neutral"), "📊")
+        impact_label = {"positive": "Pozitiv", "negative": "Negativ", "neutral": "Neutru"}.get(ev.get("impact", "neutral"), "Neutru")
         ctx += f"\n• [{impact_label}] {ev['title']}"
         if ev.get("financial_tip"):
-            ctx += f"\n  → Sfat: {ev['financial_tip']}"
+            ctx += f"\n  Sfat: {ev['financial_tip']}"
 
     ctx += "\n\nFolosește aceste informații ACTIV când utilizatorul întreabă despre o decizie de cumpărare. De exemplu:"
     ctx += "\n- Dacă vrea să cumpere electronice, menționează cursul EUR/RON și eventualele reduceri"
@@ -189,7 +189,7 @@ def build_triggers_context(transactions_list: list) -> str:
             return ""
         ctx = "\n\nTriggerele de cheltuire detectate (ML):"
         for trigger in triggers:
-            ctx += f"\n- {trigger.get('icon', '⚡')} {trigger.get('message', '')}"
+            ctx += f"\n- {trigger.get('message', '')}"
         return ctx
     except Exception:
         return ""
@@ -208,7 +208,7 @@ def build_recent_transactions_context(transactions: list) -> str:
             "health": "Sănătate", "shopping": "Cumpărături", "utilities": "Utilități",
             "rent": "Chirie", "savings": "Economii", "other": "Altele",
         }.get(t.category.value if t.category else "other", "Altele")
-        planned_tag = "✅ planificată" if t.is_planned else "⚡ impulsivă"
+        planned_tag = "planificată" if t.is_planned else "impulsivă"
         ctx += f"\n- {t.date.strftime('%d %b')}: {t.description} — {t.amount:.0f} RON [{cat_label}] ({planned_tag})"
 
     return ctx
@@ -265,7 +265,7 @@ def build_health_context(transactions: list) -> str:
         pharma_descs = list(set(t.description for t in pharma_txs))[:5]
         ctx += f"\n- Cheltuieli farmacie/medicamente: {pharma_total:.0f} RON ({len(pharma_txs)} achiziții)"
         ctx += f"\n  Produse: {', '.join(pharma_descs)}"
-        ctx += f"\n  → Utilizatorul CUMPĂRĂ medicamente frecvent — ia în calcul cheltuieli recurente de sănătate la sfaturi sezoniere"
+        ctx += f"\n  Utilizatorul CUMPĂRĂ medicamente frecvent - ia în calcul cheltuieli recurente de sănătate la sfaturi sezoniere"
     else:
         ctx += "\n- Nu cumpără medicamente frecvent — nu sugera cheltuieli de farmacie decât dacă întreabă"
 

@@ -146,7 +146,7 @@ def submit_followup_mood(
     elif followup_is_regret:
         insight = f"Regretul pentru '{pm.transaction_description}' confirmă că a fost o cheltuială nealiniată cu valorile tale."
     elif pm.mood_at_followup in (PurchaseMoodType.very_happy, PurchaseMoodType.happy):
-        insight = f"Super! '{pm.transaction_description}' a fost o achiziție care ți-a adus bucurie de durată. 🎉"
+        insight = f"Super! '{pm.transaction_description}' a fost o achiziție care ți-a adus bucurie de durată."
 
     return {
         "mood_at_followup": pm.mood_at_followup,

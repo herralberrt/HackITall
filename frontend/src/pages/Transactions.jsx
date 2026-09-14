@@ -105,7 +105,7 @@ export default function Transactions() {
             <div>
               <p className="font-medium text-slate-800">{feedback.message}</p>
               {feedback.bundled_savings > 0 && (
-                <p className="text-sm text-success mt-1 font-medium">⚡ Temptation Bundling: +{feedback.bundled_savings} RON economisiți automat</p>
+                <p className="text-sm text-success mt-1 font-medium">Temptation Bundling: +{feedback.bundled_savings} RON economisiți automat</p>
               )}
             </div>
             <button onClick={() => setFeedback(null)} className="text-dim hover:text-slate-700"><X size={18} /></button>
